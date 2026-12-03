@@ -1,0 +1,114 @@
+{
+    "1": {
+        "x": 0,
+        "y": 3,
+        "z": 0,
+        "ori": 0,
+        "brick_id": 3,
+        "color": "Red"
+    },
+    "2": {
+        "x": 5,
+        "y": 1,
+        "z": 0,
+        "ori": 1,
+        "brick_id": 6,
+        "color": "Blue"
+    },
+    "3": {
+        "x": 0,
+        "y": 1,
+        "z": 0,
+        "ori": 0,
+        "brick_id": 9,
+        "color": "Orange"
+    },
+    "4": {
+        "x": 3,
+        "y": 0,
+        "z": 0,
+        "ori": 0,
+        "brick_id": 12,
+        "color": "Yellow"
+    },
+    "5": {
+        "x": 0,
+        "y": 1,
+        "z": 1,
+        "ori": 0,
+        "brick_id": 3,
+        "color": "Orange"
+    },
+    "6": {
+        "x": 3,
+        "y": 0,
+        "z": 1,
+        "ori": 1,
+        "brick_id": 2,
+        "color": "Lime"
+    },
+    "7": {
+        "x": 7,
+        "y": 1,
+        "z": 1,
+        "ori": 1,
+        "brick_id": 5,
+        "color": "Lime"
+    },
+    "8": {
+        "x": 0,
+        "y": 8,
+        "z": 1,
+        "ori": 1,
+        "brick_id": 9,
+        "color": "Orange"
+    },
+    "9": {
+        "x": 0,
+        "y": 3,
+        "z": 2,
+        "ori": 0,
+        "brick_id": 6,
+        "color": "Yellow"
+    },
+    "10": {
+        "x": 3,
+        "y": 1,
+        "z": 2,
+        "ori": 1,
+        "brick_id": 4,
+        "color": "Red"
+    },
+    "11": {
+        "x": 0,
+        "y": 1,
+        "z": 2,
+        "ori": 1,
+        "brick_id": 9,
+        "color": "Yellow"
+    },
+    "12": {
+        "x": 0,
+        "y": 1,
+        "z": 3,
+        "ori": 1,
+        "brick_id": 4,
+        "color": "Lime"
+    },
+    "13": {
+        "x": 0,
+        "y": 3,
+        "z": 3,
+        "ori": 0,
+        "brick_id": 6,
+        "color": "Lime"
+    },
+    "14": {
+        "x": 8,
+        "y": 1,
+        "z": 3,
+        "ori": 1,
+        "brick_id": 5,
+        "color": "Blue"
+    }
+}

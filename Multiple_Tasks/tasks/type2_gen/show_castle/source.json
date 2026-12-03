@@ -1,0 +1,27 @@
+{
+  "id": "show_castle",
+  "source": "hand-made (hand_designs.py, Nov 29)",
+  "category": "castle",
+  "split": null,
+  "object_id": null,
+  "caption": "A castle gate with two towers and battlements.",
+  "n": 29,
+  "layers": 6,
+  "sizes": {
+    "4x2": 20,
+    "2x2": 8,
+    "6x2": 1
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 12,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 20
+  },
+  "seed": 0,
+  "use": "test (showcase)"
+}

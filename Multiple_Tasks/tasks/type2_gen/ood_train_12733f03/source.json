@@ -1,0 +1,26 @@
+{
+  "id": "ood_train_12733f03",
+  "source": "StableText2Brick",
+  "category": "train",
+  "split": "test",
+  "object_id": "12733f035bee06de52aed63c67d1c6",
+  "caption": "Railway vehicle with modular geometric components.",
+  "n": 13,
+  "layers": 4,
+  "sizes": {
+    "1x2": 2,
+    "2x4": 2,
+    "2x6": 7,
+    "2x2": 2
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 3
+  },
+  "seed": null,
+  "use": "test (out of distribution)"
+}

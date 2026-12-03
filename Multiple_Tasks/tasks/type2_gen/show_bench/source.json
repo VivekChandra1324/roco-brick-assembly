@@ -1,0 +1,31 @@
+{
+  "id": "show_bench",
+  "source": "BrickGPT (radius run, Nov 28)",
+  "category": "bench",
+  "split": null,
+  "object_id": null,
+  "caption": "A compact bench with a straight backrest and two supports.",
+  "n": 42,
+  "layers": 8,
+  "sizes": {
+    "2x1": 20,
+    "2x2": 14,
+    "8x1": 4,
+    "4x1": 1,
+    "6x1": 1,
+    "6x2": 1,
+    "4x2": 1
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 3,
+    "boxed": 3,
+    "jaw": 0,
+    "cantilever": 1,
+    "lowstud": 18
+  },
+  "seed": 6,
+  "use": "test (showcase)"
+}

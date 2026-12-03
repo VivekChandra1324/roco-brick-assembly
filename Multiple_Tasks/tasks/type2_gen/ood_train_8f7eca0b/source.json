@@ -1,0 +1,24 @@
+{
+  "id": "ood_train_8f7eca0b",
+  "source": "StableText2Brick",
+  "category": "train",
+  "split": "train",
+  "object_id": "8f7eca0b9483de30a814ca8f1d6af9ba",
+  "caption": "Simple train with rectangular parts and straight edges.",
+  "n": 9,
+  "layers": 3,
+  "sizes": {
+    "2x6": 7,
+    "1x2": 2
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 2
+  },
+  "seed": null,
+  "use": "test (out of distribution)"
+}

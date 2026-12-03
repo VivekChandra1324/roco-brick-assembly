@@ -1,0 +1,122 @@
+{
+    "1": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "ori": 0,
+        "brick_id": 12,
+        "color": "Yellow"
+    },
+    "2": {
+        "x": 0,
+        "y": 4,
+        "z": 0,
+        "ori": 0,
+        "brick_id": 12,
+        "color": "Orange"
+    },
+    "3": {
+        "x": 4,
+        "y": 0,
+        "z": 0,
+        "ori": 0,
+        "brick_id": 12,
+        "color": "Orange"
+    },
+    "4": {
+        "x": 4,
+        "y": 4,
+        "z": 0,
+        "ori": 0,
+        "brick_id": 12,
+        "color": "Lime"
+    },
+    "5": {
+        "x": 0,
+        "y": 0,
+        "z": 1,
+        "ori": 0,
+        "brick_id": 12,
+        "color": "Orange"
+    },
+    "6": {
+        "x": 0,
+        "y": 4,
+        "z": 1,
+        "ori": 0,
+        "brick_id": 12,
+        "color": "Blue"
+    },
+    "7": {
+        "x": 4,
+        "y": 0,
+        "z": 1,
+        "ori": 0,
+        "brick_id": 12,
+        "color": "Orange"
+    },
+    "8": {
+        "x": 4,
+        "y": 4,
+        "z": 1,
+        "ori": 0,
+        "brick_id": 12,
+        "color": "Yellow"
+    },
+    "9": {
+        "x": 0,
+        "y": 0,
+        "z": 2,
+        "ori": 0,
+        "brick_id": 3,
+        "color": "Yellow"
+    },
+    "10": {
+        "x": 4,
+        "y": 0,
+        "z": 2,
+        "ori": 0,
+        "brick_id": 3,
+        "color": "Green"
+    },
+    "11": {
+        "x": 0,
+        "y": 0,
+        "z": 3,
+        "ori": 1,
+        "brick_id": 3,
+        "color": "Lime"
+    },
+    "12": {
+        "x": 0,
+        "y": 4,
+        "z": 3,
+        "ori": 1,
+        "brick_id": 3,
+        "color": "Red"
+    },
+    "13": {
+        "x": 0,
+        "y": 4,
+        "z": 4,
+        "ori": 1,
+        "brick_id": 3,
+        "color": "Green"
+    },
+    "14": {
+        "x": 0,
+        "y": 4,
+        "z": 5,
+        "ori": 1,
+        "brick_id": 3,
+        "color": "Red"
+    },
+    "15": {
+        "x": 0,
+        "y": 4,
+        "z": 6,
+        "ori": 1,
+        "brick_id": 3,
+        "color": "Green"
+    }
+}

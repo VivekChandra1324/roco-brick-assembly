@@ -1,0 +1,27 @@
+{
+  "id": "hand_robot_00",
+  "source": "hand family (hand_gen.py, Nov 29)",
+  "category": "robot",
+  "split": "train",
+  "object_id": null,
+  "caption": "A standing robot with legs, a body, arms out and a head.",
+  "n": 15,
+  "layers": 10,
+  "sizes": {
+    "2x2": 11,
+    "6x2": 2,
+    "4x2": 2
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 1
+  },
+  "seed": 0,
+  "use": "train candidate (hand family, Nov 29)"
+}

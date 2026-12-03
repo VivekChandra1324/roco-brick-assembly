@@ -1,0 +1,29 @@
+{
+  "id": "show_stepped_tower",
+  "source": "BrickGPT (radius run, Nov 28)",
+  "category": "stepped_tower",
+  "split": null,
+  "object_id": null,
+  "caption": "A small stepped tower with a square base.",
+  "n": 36,
+  "layers": 10,
+  "sizes": {
+    "6x2": 13,
+    "6x1": 1,
+    "2x1": 13,
+    "2x2": 5,
+    "4x2": 4
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 3,
+    "boxed": 2,
+    "jaw": 0,
+    "cantilever": 1,
+    "lowstud": 19
+  },
+  "seed": 4,
+  "use": "test (showcase)"
+}

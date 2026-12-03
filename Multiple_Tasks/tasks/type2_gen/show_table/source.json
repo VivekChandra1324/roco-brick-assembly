@@ -1,0 +1,31 @@
+{
+  "id": "show_table",
+  "source": "BrickGPT (support rule SUPPORT_MIN=3, Nov 28)",
+  "category": "table",
+  "split": null,
+  "object_id": null,
+  "caption": "A simple chair with a flat seat and a high backrest.",
+  "n": 43,
+  "layers": 10,
+  "sizes": {
+    "2x2": 19,
+    "2x1": 3,
+    "4x1": 10,
+    "6x2": 6,
+    "6x1": 2,
+    "8x1": 2,
+    "4x2": 1
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 8,
+    "boxed": 1,
+    "jaw": 0,
+    "cantilever": 4,
+    "lowstud": 17
+  },
+  "seed": 3,
+  "use": "test (showcase)"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "proc_ushape_011",
+  "source": "procedural",
+  "category": "ushape",
+  "split": "train",
+  "object_id": null,
+  "caption": null,
+  "n": 14,
+  "layers": 4,
+  "sizes": {
+    "2x6": 3,
+    "2x4": 4,
+    "2x2": 4,
+    "1x4": 1,
+    "1x2": 1,
+    "1x8": 1
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 6
+  },
+  "seed": 0,
+  "use": "train"
+}

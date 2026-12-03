@@ -1,0 +1,26 @@
+{
+  "id": "hand_table_04",
+  "source": "hand family (hand_gen.py, Nov 29)",
+  "category": "table",
+  "split": "test",
+  "object_id": null,
+  "caption": "A table with four legs and a slatted top.",
+  "n": 12,
+  "layers": 4,
+  "sizes": {
+    "2x2": 8,
+    "6x2": 4
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 0
+  },
+  "seed": 0,
+  "use": "test (held out, hand family)"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "show_pyramid",
+  "source": "hand-made (hand_designs.py, Nov 29)",
+  "category": "pyramid",
+  "split": null,
+  "object_id": null,
+  "caption": "A stepped pyramid with hollow square tiers.",
+  "n": 19,
+  "layers": 6,
+  "sizes": {
+    "6x2": 8,
+    "4x2": 10,
+    "2x2": 1
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 5,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 11
+  },
+  "seed": 0,
+  "use": "test (showcase)"
+}

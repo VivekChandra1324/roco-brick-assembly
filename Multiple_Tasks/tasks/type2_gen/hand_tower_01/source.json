@@ -1,0 +1,27 @@
+{
+  "id": "hand_tower_01",
+  "source": "hand family (hand_gen.py, Nov 29)",
+  "category": "tower",
+  "split": "train",
+  "object_id": null,
+  "caption": "A square tower, 6 layers high, with battlements.",
+  "n": 28,
+  "layers": 7,
+  "sizes": {
+    "4x2": 12,
+    "6x2": 12,
+    "2x2": 4
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 14
+  },
+  "seed": 0,
+  "use": "train candidate (hand family, Nov 29)"
+}

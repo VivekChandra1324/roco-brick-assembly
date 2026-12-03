@@ -1,0 +1,29 @@
+{
+  "id": "show_piano",
+  "source": "BrickGPT (radius run, Nov 28)",
+  "category": "piano",
+  "split": null,
+  "object_id": null,
+  "caption": "An upright piano with a flat top and a keyboard ledge.",
+  "n": 36,
+  "layers": 10,
+  "sizes": {
+    "2x1": 14,
+    "2x2": 10,
+    "6x1": 2,
+    "6x2": 9,
+    "4x1": 1
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 12,
+    "boxed": 3,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 22
+  },
+  "seed": 0,
+  "use": "test (showcase)"
+}

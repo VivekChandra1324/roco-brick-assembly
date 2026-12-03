@@ -1,0 +1,26 @@
+{
+  "id": "proc_wall_009",
+  "source": "procedural",
+  "category": "wall",
+  "split": "train",
+  "object_id": null,
+  "caption": null,
+  "n": 15,
+  "layers": 6,
+  "sizes": {
+    "1x6": 4,
+    "1x8": 4,
+    "1x4": 3,
+    "1x2": 4
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 0
+  },
+  "seed": 0,
+  "use": "train"
+}

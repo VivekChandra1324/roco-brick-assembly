@@ -1,0 +1,26 @@
+{
+  "id": "hand_robot_04",
+  "source": "hand family (hand_gen.py, Nov 29)",
+  "category": "robot",
+  "split": "test",
+  "object_id": null,
+  "caption": "A standing robot with legs, a body, arms out and a head.",
+  "n": 12,
+  "layers": 9,
+  "sizes": {
+    "2x2": 10,
+    "6x2": 2
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 2
+  },
+  "seed": 0,
+  "use": "test (held out, hand family)"
+}

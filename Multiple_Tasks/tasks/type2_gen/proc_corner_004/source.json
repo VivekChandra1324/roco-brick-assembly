@@ -1,0 +1,26 @@
+{
+  "id": "proc_corner_004",
+  "source": "procedural",
+  "category": "corner",
+  "split": "train",
+  "object_id": null,
+  "caption": null,
+  "n": 10,
+  "layers": 3,
+  "sizes": {
+    "1x6": 3,
+    "1x8": 2,
+    "1x2": 3,
+    "1x4": 2
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 0
+  },
+  "seed": 0,
+  "use": "train"
+}

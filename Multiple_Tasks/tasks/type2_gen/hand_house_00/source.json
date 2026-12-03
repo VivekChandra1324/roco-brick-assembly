@@ -1,0 +1,25 @@
+{
+  "id": "hand_house_00",
+  "source": "hand family (hand_gen.py, Nov 29)",
+  "category": "house",
+  "split": "train",
+  "object_id": null,
+  "caption": "A small house with walls and a slatted roof.",
+  "n": 18,
+  "layers": 5,
+  "sizes": {
+    "6x2": 18
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 1
+  },
+  "seed": 0,
+  "use": "train candidate (hand family, Nov 29)"
+}

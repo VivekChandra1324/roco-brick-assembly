@@ -1,0 +1,8 @@
+# Light test environment (CI and any OS): the unit tests that need no simulator.
+# Exact versions, checked Dec 2, 2026 (784 passed, 17 skipped). The full simulator
+# environment is `uv sync` (pyproject.toml + uv.lock, Linux x86_64 only).
+numpy==1.26.4
+scipy==1.17.1
+pyyaml==6.0.4
+packaging==24.2
+pytest==9.2.0

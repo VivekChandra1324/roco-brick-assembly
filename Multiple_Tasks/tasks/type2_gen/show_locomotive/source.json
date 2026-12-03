@@ -1,0 +1,30 @@
+{
+  "id": "show_locomotive",
+  "source": "BrickGPT (support rule SUPPORT_MIN=3, Nov 28)",
+  "category": "locomotive",
+  "split": null,
+  "object_id": null,
+  "caption": "A short locomotive with a front cab and a raised chimney.",
+  "n": 35,
+  "layers": 10,
+  "sizes": {
+    "8x1": 8,
+    "6x2": 2,
+    "6x1": 2,
+    "4x1": 14,
+    "2x2": 4,
+    "4x2": 5
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 6,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 1,
+    "lowstud": 10
+  },
+  "seed": 0,
+  "use": "test (showcase)"
+}

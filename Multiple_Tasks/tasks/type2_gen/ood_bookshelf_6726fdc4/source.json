@@ -1,0 +1,26 @@
+{
+  "id": "ood_bookshelf_6726fdc4",
+  "source": "StableText2Brick",
+  "category": "bookshelf",
+  "split": "train",
+  "object_id": "6726fdc49931be21d810b14a81e12eca",
+  "caption": "Triangular bookshelf with a stepped facade.",
+  "n": 26,
+  "layers": 9,
+  "sizes": {
+    "2x2": 8,
+    "1x2": 4,
+    "2x6": 11,
+    "2x4": 3
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 3
+  },
+  "seed": null,
+  "use": "test (out of distribution)"
+}

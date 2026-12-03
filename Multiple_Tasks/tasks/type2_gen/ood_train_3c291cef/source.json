@@ -1,0 +1,25 @@
+{
+  "id": "ood_train_3c291cef",
+  "source": "StableText2Brick",
+  "category": "train",
+  "split": "train",
+  "object_id": "3c291cef4c82a608cea8d0e97d819254",
+  "caption": "A train with elongated rectangular shape and flat top.",
+  "n": 7,
+  "layers": 2,
+  "sizes": {
+    "2x6": 5,
+    "1x2": 1,
+    "2x4": 1
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 1
+  },
+  "seed": null,
+  "use": "test (out of distribution)"
+}

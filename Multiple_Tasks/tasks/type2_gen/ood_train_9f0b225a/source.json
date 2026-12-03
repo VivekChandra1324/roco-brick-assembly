@@ -1,0 +1,25 @@
+{
+  "id": "ood_train_9f0b225a",
+  "source": "StableText2Brick",
+  "category": "train",
+  "split": "train",
+  "object_id": "9f0b225a83d16aec84e8a55c6921f1b9",
+  "caption": "Rail locomotive with a series of blocky compartments.",
+  "n": 7,
+  "layers": 3,
+  "sizes": {
+    "2x6": 5,
+    "2x4": 1,
+    "2x2": 1
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 1
+  },
+  "seed": null,
+  "use": "test (out of distribution)"
+}

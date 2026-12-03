@@ -1,0 +1,30 @@
+{
+  "id": "show_bookshelf",
+  "source": "BrickGPT (support rule SUPPORT_MIN=3, Nov 28)",
+  "category": "bookshelf",
+  "split": null,
+  "object_id": null,
+  "caption": "A tiered bookshelf with two open shelves.",
+  "n": 37,
+  "layers": 10,
+  "sizes": {
+    "4x1": 10,
+    "4x2": 19,
+    "2x1": 2,
+    "2x2": 1,
+    "6x1": 2,
+    "6x2": 3
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 14,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 6,
+    "lowstud": 20
+  },
+  "seed": 1,
+  "use": "test (showcase)"
+}

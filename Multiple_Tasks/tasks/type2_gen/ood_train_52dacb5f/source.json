@@ -1,0 +1,26 @@
+{
+  "id": "ood_train_52dacb5f",
+  "source": "StableText2Brick",
+  "category": "train",
+  "split": "train",
+  "object_id": "52dacb5f2a7118d2aa28dc6884266713",
+  "caption": "Locomotive with stepped top, rectangular shape, and uniform height.",
+  "n": 10,
+  "layers": 3,
+  "sizes": {
+    "2x6": 5,
+    "1x2": 1,
+    "2x4": 2,
+    "2x2": 2
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 3
+  },
+  "seed": null,
+  "use": "test (out of distribution)"
+}

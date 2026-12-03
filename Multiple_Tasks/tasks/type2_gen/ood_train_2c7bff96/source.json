@@ -1,0 +1,25 @@
+{
+  "id": "ood_train_2c7bff96",
+  "source": "StableText2Brick",
+  "category": "train",
+  "split": "train",
+  "object_id": "2c7bff9607252a9829054625f34e281d",
+  "caption": "Train with a stepped, elongated rectangular form. ",
+  "n": 8,
+  "layers": 3,
+  "sizes": {
+    "2x6": 6,
+    "2x4": 1,
+    "1x2": 1
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 1
+  },
+  "seed": null,
+  "use": "test (out of distribution)"
+}

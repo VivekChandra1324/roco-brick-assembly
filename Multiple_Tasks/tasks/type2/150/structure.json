@@ -1,0 +1,82 @@
+{
+    "1": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "ori": 0,
+        "brick_id": 3,
+        "color": "Lime"
+    },
+    "2": {
+        "x": 4,
+        "y": 0,
+        "z": 0,
+        "ori": 0,
+        "brick_id": 3,
+        "color": "Lime"
+    },
+    "3": {
+        "x": 1,
+        "y": 1,
+        "z": 1,
+        "ori": 1,
+        "brick_id": 5,
+        "color": "Lime"
+    },
+    "4": {
+        "x": 1,
+        "y": 4,
+        "z": 1,
+        "ori": 1,
+        "brick_id": 5,
+        "color": "Lime"
+    },
+    "5": {
+        "x": 1,
+        "y": 1,
+        "z": 2,
+        "ori": 0,
+        "brick_id": 5,
+        "color": "Lime"
+    },
+    "6": {
+        "x": 4,
+        "y": 1,
+        "z": 2,
+        "ori": 0,
+        "brick_id": 5,
+        "color": "Lime"
+    },
+    "7": {
+        "x": 1,
+        "y": 1,
+        "z": 3,
+        "ori": 1,
+        "brick_id": 5,
+        "color": "Lime"
+    },
+    "8": {
+        "x": 1,
+        "y": 4,
+        "z": 3,
+        "ori": 1,
+        "brick_id": 5,
+        "color": "Lime"
+    },
+    "9": {
+        "x": 2,
+        "y": 1,
+        "z": 4,
+        "ori": 0,
+        "brick_id": 2,
+        "color": "Lime"
+    },
+    "10": {
+        "x": 2,
+        "y": 2,
+        "z": 5,
+        "ori": 0,
+        "brick_id": 12,
+        "color": "Lime"
+    }
+}

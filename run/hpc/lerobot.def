@@ -1,0 +1,60 @@
+Bootstrap: docker
+From: nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
+
+# RoCo LEGO policy training image (Apptainer, written for H100 nodes): ACT, Diffusion Policy (and the other LeRobot
+# policies) with LeRobot 0.4.4 on torch 2.7.0 / cu128, Python 3.11 -- the same versions our datasets were written and
+# validated with (pyproject.toml). Built unprivileged on a compute node: run/hpc/build.sbatch.
+# Clusters without /etc/subuid allow only single-UID fakeroot: apt sandbox user root + in-container fakeroot for dpkg.
+
+%post
+    set -e
+    # The host's TMPDIR ($LEGO/tmp) leaks into the build, where that path does not exist (ca-certificates' mktemp
+    # fails). Build-time temp files stay inside the image build.
+    export TMPDIR=/tmp
+    export DEBIAN_FRONTEND=noninteractive
+    echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/99sandbox
+    apt-get update -qq
+    apt-get install -y -qq --no-install-recommends fakeroot >/dev/null
+    PKGS="git curl ca-certificates ffmpeg libgl1 libglib2.0-0 libsm6 libxext6 build-essential pkg-config numactl"
+    apt-get install -y -qq --no-install-recommends $PKGS >/dev/null 2>&1 || echo "apt: configure step failed as expected; repairing under fakeroot"
+    fakeroot dpkg --configure -a
+    apt-get install -y -qq --no-install-recommends $PKGS >/dev/null
+    ffmpeg -version | head -1
+    rm -rf /var/lib/apt/lists/*
+
+    export UV_INSTALL_DIR=/opt/uv UV_NO_MODIFY_PATH=1
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH=/opt/uv:$PATH UV_PYTHON_INSTALL_DIR=/opt/uv/python UV_CACHE_DIR=/opt/uv-cache
+    uv python install 3.11
+    uv venv --python 3.11 /opt/venv
+    PY=/opt/venv/bin/python
+    # torch first from the cu128 index (H100 = sm_90; the driver supports CUDA <= 13.2), then LeRobot pinned to it
+    uv pip install --python $PY --index-url https://download.pytorch.org/whl/cu128 \
+        torch==2.7.0 torchvision==0.22.0 torchaudio==2.7.0
+    # [smolvla] adds transformers (<5) so SmolVLA can be tried in the same image; ACT and Diffusion need no extra
+    uv pip install --python $PY "lerobot[smolvla]==0.4.4" "torch==2.7.0" "torchvision==0.22.0" wandb
+    # Our datasets are decoded with PyAV (video_backend="pyav"): TorchCodec 0.10 does not work with torch 2.7,
+    # so it is removed here too and LeRobot falls back to PyAV.
+    uv pip uninstall --python $PY torchcodec || true
+    rm -rf /opt/uv-cache
+    $PY - <<'EOF'
+import importlib.metadata as md, torch, lerobot, av
+from lerobot.policies.act.modeling_act import ACTPolicy
+from lerobot.policies.diffusion.modeling_diffusion import DiffusionPolicy
+from lerobot.policies.smolvla.modeling_smolvla import SmolVLAPolicy
+print("torch", torch.__version__, "cuda", torch.version.cuda, "lerobot", md.version("lerobot"), "av", av.__version__)
+EOF
+    $PY -m pip freeze 2>/dev/null > /opt/requirements.lock || /opt/uv/uv pip freeze --python $PY > /opt/requirements.lock
+
+%environment
+    export PATH=/opt/venv/bin:/opt/uv:$PATH
+    export VIRTUAL_ENV=/opt/venv
+    export PYTHONUNBUFFERED=1
+    export TOKENIZERS_PARALLELISM=false
+
+%runscript
+    exec "$@"
+
+%labels
+    Project RoCo LEGO policy training (ACT, Diffusion) - LeRobot 0.4.4, torch 2.7.0 cu128
+    Base nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04

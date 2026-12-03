@@ -1,0 +1,25 @@
+{
+  "id": "ood_bench_ca04a1b1",
+  "source": "StableText2Brick",
+  "category": "bench",
+  "split": "train",
+  "object_id": "ca04a1b1ff6701f8ad5067eac75a07f7",
+  "caption": "Bench with straight top and uniform supporting legs.",
+  "n": 7,
+  "layers": 2,
+  "sizes": {
+    "2x2": 2,
+    "1x2": 2,
+    "2x6": 3
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 1,
+    "lowstud": 0
+  },
+  "seed": null,
+  "use": "test (out of distribution)"
+}

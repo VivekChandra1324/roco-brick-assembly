@@ -1,0 +1,25 @@
+{
+  "id": "hand_uwall_02",
+  "source": "hand family (hand_gen.py, Nov 29)",
+  "category": "uwall",
+  "split": "test",
+  "object_id": null,
+  "caption": "An L-shaped wall, 6 layers high.",
+  "n": 12,
+  "layers": 6,
+  "sizes": {
+    "6x2": 12
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 0
+  },
+  "seed": 0,
+  "use": "test (held out, hand family)"
+}

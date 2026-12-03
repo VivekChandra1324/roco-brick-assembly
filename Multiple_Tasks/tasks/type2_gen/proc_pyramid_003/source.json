@@ -1,0 +1,28 @@
+{
+  "id": "proc_pyramid_003",
+  "source": "procedural",
+  "category": "pyramid",
+  "split": "train",
+  "object_id": null,
+  "caption": null,
+  "n": 13,
+  "layers": 2,
+  "sizes": {
+    "2x6": 2,
+    "2x4": 2,
+    "1x6": 2,
+    "2x2": 2,
+    "1x4": 3,
+    "1x8": 2
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 4
+  },
+  "seed": 0,
+  "use": "train"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "show_coffee_table",
+  "source": "BrickGPT (radius run, Nov 28)",
+  "category": "coffee_table",
+  "split": null,
+  "object_id": null,
+  "caption": "A low coffee table with a rectangular top.",
+  "n": 44,
+  "layers": 10,
+  "sizes": {
+    "2x2": 9,
+    "6x2": 4,
+    "2x1": 20,
+    "6x1": 6,
+    "4x2": 3,
+    "8x1": 1,
+    "4x1": 1
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 11,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 6,
+    "lowstud": 26
+  },
+  "seed": 1,
+  "use": "test (showcase)"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "proc_platform_013",
+  "source": "procedural",
+  "category": "platform",
+  "split": "train",
+  "object_id": null,
+  "caption": null,
+  "n": 12,
+  "layers": 2,
+  "sizes": {
+    "2x4": 3,
+    "2x2": 4,
+    "2x6": 2,
+    "1x2": 1,
+    "1x6": 1,
+    "1x8": 1
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 2
+  },
+  "seed": 0,
+  "use": "train"
+}

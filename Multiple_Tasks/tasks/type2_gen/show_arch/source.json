@@ -1,0 +1,26 @@
+{
+  "id": "show_arch",
+  "source": "hand-made (hand_designs.py, Nov 29)",
+  "category": "arch",
+  "split": null,
+  "object_id": null,
+  "caption": "A stone arch bridge with a keystone.",
+  "n": 15,
+  "layers": 5,
+  "sizes": {
+    "4x2": 13,
+    "6x2": 2
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 7,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 9
+  },
+  "seed": 0,
+  "use": "test (showcase)"
+}

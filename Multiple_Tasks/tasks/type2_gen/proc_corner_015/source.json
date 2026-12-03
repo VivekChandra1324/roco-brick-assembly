@@ -1,0 +1,26 @@
+{
+  "id": "proc_corner_015",
+  "source": "procedural",
+  "category": "corner",
+  "split": "test",
+  "object_id": null,
+  "caption": null,
+  "n": 12,
+  "layers": 4,
+  "sizes": {
+    "1x6": 4,
+    "1x8": 3,
+    "1x2": 2,
+    "1x4": 3
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 0
+  },
+  "seed": 0,
+  "use": "test (held out, same generator)"
+}

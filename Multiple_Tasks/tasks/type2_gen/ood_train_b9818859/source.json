@@ -1,0 +1,25 @@
+{
+  "id": "ood_train_b9818859",
+  "source": "StableText2Brick",
+  "category": "train",
+  "split": "train",
+  "object_id": "b98188592c6cbd55990561fc34164364",
+  "caption": "Train with elongated, rectangular form and lined detailing.",
+  "n": 11,
+  "layers": 3,
+  "sizes": {
+    "1x2": 2,
+    "2x4": 2,
+    "2x6": 7
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 1
+  },
+  "seed": null,
+  "use": "test (out of distribution)"
+}

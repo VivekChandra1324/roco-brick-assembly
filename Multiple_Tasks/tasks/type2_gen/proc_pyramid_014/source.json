@@ -1,0 +1,27 @@
+{
+  "id": "proc_pyramid_014",
+  "source": "procedural",
+  "category": "pyramid",
+  "split": "test",
+  "object_id": null,
+  "caption": null,
+  "n": 12,
+  "layers": 3,
+  "sizes": {
+    "2x6": 6,
+    "2x4": 2,
+    "2x2": 2,
+    "1x2": 1,
+    "1x4": 1
+  },
+  "checks": {
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 6
+  },
+  "seed": 0,
+  "use": "test (held out, same generator)"
+}

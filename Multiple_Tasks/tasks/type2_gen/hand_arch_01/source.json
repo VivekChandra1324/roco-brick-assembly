@@ -1,0 +1,27 @@
+{
+  "id": "hand_arch_01",
+  "source": "hand family (hand_gen.py, Nov 29)",
+  "category": "arch",
+  "split": "train",
+  "object_id": null,
+  "caption": "A stone arch with a keystone.",
+  "n": 8,
+  "layers": 5,
+  "sizes": {
+    "4x2": 6,
+    "6x2": 1,
+    "2x2": 1
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 0
+  },
+  "seed": 0,
+  "use": "train candidate (hand family, Nov 29)"
+}

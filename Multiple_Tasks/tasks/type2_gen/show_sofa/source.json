@@ -1,0 +1,30 @@
+{
+  "id": "show_sofa",
+  "source": "BrickGPT (support rule SUPPORT_MIN=3, Nov 28)",
+  "category": "sofa",
+  "split": null,
+  "object_id": null,
+  "caption": "A compact sofa with armrests on both sides.",
+  "n": 21,
+  "layers": 4,
+  "sizes": {
+    "6x2": 10,
+    "4x2": 1,
+    "2x1": 1,
+    "2x2": 2,
+    "4x1": 4,
+    "8x1": 3
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 5,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 5,
+    "lowstud": 11
+  },
+  "seed": 0,
+  "use": "test (showcase)"
+}

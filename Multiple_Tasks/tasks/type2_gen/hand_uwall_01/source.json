@@ -1,0 +1,25 @@
+{
+  "id": "hand_uwall_01",
+  "source": "hand family (hand_gen.py, Nov 29)",
+  "category": "uwall",
+  "split": "train",
+  "object_id": null,
+  "caption": "An L-shaped wall, 5 layers high.",
+  "n": 10,
+  "layers": 5,
+  "sizes": {
+    "6x2": 10
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 0
+  },
+  "seed": 0,
+  "use": "train candidate (hand family, Nov 29)"
+}

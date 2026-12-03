@@ -1,0 +1,18 @@
+[
+  {"id": "show_stepped_tower", "prompt": "A small stepped tower with a square base.", "seed": 4},
+  {"id": "show_bench", "prompt": "A compact bench with a straight backrest and two supports.", "seed": 6},
+  {"id": "show_coffee_table", "prompt": "A low coffee table with a rectangular top.", "seed": 1},
+  {"id": "show_piano", "prompt": "An upright piano with a flat top and a keyboard ledge.", "seed": 0},
+  {"id": "show_chair", "prompt": "A simple chair with a flat seat and a high backrest.", "seed": 0},
+  {"id": "show_table", "prompt": "A simple chair with a flat seat and a high backrest.", "seed": 3, "file": "designs_s.jsonl",
+   "note": "from the chair prompt; looks like a four-legged table"},
+  {"id": "show_bookshelf", "prompt": "A tiered bookshelf with two open shelves.", "seed": 1, "file": "designs_s.jsonl"},
+  {"id": "show_locomotive", "prompt": "A short locomotive with a front cab and a raised chimney.", "seed": 0, "file": "designs_s.jsonl"},
+  {"id": "show_sofa", "prompt": "A compact sofa with armrests on both sides.", "seed": 0, "file": "designs_s.jsonl"},
+  {"id": "show_pyramid", "prompt": "A stepped pyramid with hollow square tiers.", "seed": 0, "file": "designs_hand.jsonl"},
+  {"id": "show_pyramid2", "prompt": "A stepped pyramid with hollow square tiers and a single-brick top.", "seed": 0, "file": "designs_hand.jsonl",
+   "note": "show_pyramid with a new top (part 18 finger clash in show3)"},
+  {"id": "show_arch", "prompt": "A stone arch bridge with a keystone.", "seed": 0, "file": "designs_hand.jsonl"},
+  {"id": "show_castle", "prompt": "A castle gate with two towers and battlements.", "seed": 0, "file": "designs_hand.jsonl"},
+  {"id": "show_robot", "prompt": "A standing robot with legs, a body, arms out and a head.", "seed": 0, "file": "designs_hand.jsonl"}
+]

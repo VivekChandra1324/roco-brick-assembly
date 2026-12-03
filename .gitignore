@@ -1,0 +1,23 @@
+# Python and environments
+__pycache__/
+*.pyc
+.venv/
+.venv-test/
+.pytest_cache/
+
+# Simulator run output (logs, per-brick records, videos, recorded demonstrations)
+run/tasks/
+run/phase1/results/
+*.mp4
+
+# Downloaded or generated data and models
+data/
+datasets/
+models/
+*.safetensors
+*.npy
+*.zip
+
+# Editors and tools
+.idea/
+.vscode/

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.usd binary
+*.usda text eol=lf
+*.obj binary
+*.stl binary
+*.STL binary
+*.dae binary
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.npy binary
+*.safetensors binary

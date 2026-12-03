@@ -1,0 +1,26 @@
+{
+  "id": "hand_table_00",
+  "source": "hand family (hand_gen.py, Nov 29)",
+  "category": "table",
+  "split": "train",
+  "object_id": null,
+  "caption": "A table with four legs and a slatted top.",
+  "n": 20,
+  "layers": 6,
+  "sizes": {
+    "2x2": 16,
+    "6x2": 4
+  },
+  "checks": {
+    "one_by_one": 0,
+    "hanging": 0,
+    "reach": 0,
+    "clash": 0,
+    "boxed": 0,
+    "jaw": 0,
+    "cantilever": 0,
+    "lowstud": 0
+  },
+  "seed": 0,
+  "use": "train candidate (hand family, Nov 29)"
+}
