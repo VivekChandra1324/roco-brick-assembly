@@ -10,3 +10,5 @@
 *.mp4 binary
 *.npy binary
 *.safetensors binary
+*.gif binary
+*.svg text eol=lf

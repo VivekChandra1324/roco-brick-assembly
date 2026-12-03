@@ -1,16 +1,55 @@
 # RoCo Brick Assembly: a learned policy that builds LEGO structures
 
+<p align="center">
+  <img src="docs/media/build.gif" alt="The dual-arm robot builds an 18-brick pyramid in Isaac Sim, brick by brick (14x speed)" width="560">
+</p>
+
 A DexMate Vega dual-arm robot in NVIDIA Isaac Sim picks LEGO bricks from a bin
 and presses them onto a baseplate, one by one, until the whole structure stands.
 A motion controller (cuRobo + a Cartesian servo + a force-guided press) does the
 pick, the carry and the press; an **ACT policy**, trained by imitation on
 demonstrations from that controller, moves each brick from the hand-over pose
-to its seat.
+to its seat. On 5 structures it never trained on, the policy places
+**81.5 % of the bricks** - close to the scripted teacher it learned from (84 %).
 
 Built on the starter kit of the RoCo Challenge @ IROS 2026, Brick Assembly track
 (BrickSim, Isaac Sim 5.1, Isaac Lab 2.3).
 
+## What I built
+
+* **A hybrid controller** for a 23-joint dual-arm robot: cuRobo plans free-space
+  moves only to joint configurations chosen offline from reachability maps, so the
+  arm never winds into a joint limit; a damped-least-squares Cartesian servo runs
+  every straight line near the bricks; a force-guided press snaps each brick
+  (LEGO has no clearance: 0.5 mm off and the brick lands on its neighbour). During
+  development it built all 30 competition structures (up to 39 bricks).
+* **A data engine**: the controller became a scripted teacher with controlled noise
+  (keyed per brick and per retry) and two targeted retries chosen by the failure
+  class; 135 extra structures were generated; the result is **1,629 per-brick
+  demonstrations on 100 structures** (LeRobot v3, 3 cameras).
+* **A learned policy that is precise enough**: predicting action chunks *relative*
+  to the current joints cut the sideways error at contact from ~7 mm to ~2 mm;
+  with image augmentation and a learning-rate cool-down, bricks placed rose from
+  72 % (absolute actions) to 82 %. Diffusion Policy reached 29 %.
+* **Fast training on a Slurm cluster**: pre-decoded video frames on node-local disk
+  and a vectorised batch loader took ACT from 2.0 to 0.044 s per step on an H100
+  (45x; data wait 98 % -> 1.4 %), in an Apptainer container.
+* **An honest evaluation**: whole structures held out from training; the
+  competition's scorer reimplemented by fitting the grid from brick poses and
+  cross-checked against the simulator's own export.
+* **Engineering around it**: 1,000+ simulator runs on preemptible GCP Spot GPUs with
+  automatic restore, bucket sync and resumable batches; for this release the
+  controller was cut from 5,711 to 2,115 lines and proven **bit-identical** to the
+  research version (the controller is deterministic).
+
 ## Results
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/results_dark.png">
+    <img src="docs/media/results_light.png" alt="Bricks placed per held-out structure (71 to 93 %, 81.5 % overall) and a comparison: scripted teacher 84.2 %, final ACT 82.4 %, ACT relative 81.9 %, ACT absolute 72.2 %, Diffusion Policy 29.2 %" width="720">
+  </picture>
+</p>
 
 5 structures the policy never trained on × 3 noise seeds, twice (30 runs):
 
@@ -37,15 +76,12 @@ limits: [docs/results.md](docs/results.md).
 
 ## How it works
 
-```
-structure.json -> build order (layer by layer, fingers kept clear of placed bricks)
-for each brick:
-   pick from the bin   cuRobo MoveJ to a precomputed joint anchor, straight Cartesian line down, grip
-   carry               cuRobo MoveJ to the hand-over pose above the seat (orientation held)
-   approach            ACT policy: 3 cameras + joints in, 50-step joint chunks out, until first contact
-   press               force-guided press until the studs snap
-   check               connected, level, in the right cells; skip bricks whose support failed
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/pipeline_dark.svg">
+    <img src="docs/media/pipeline_light.svg" alt="For every brick: build order, pick (cuRobo MoveJ + Cartesian MoveL), carry (cuRobo), approach (ACT policy), press (force-guided), check. The policy comes from a scripted teacher, a 1,629-episode dataset and ACT training." width="900">
+  </picture>
+</p>
 
 Details: [docs/how_it_works.md](docs/how_it_works.md).
 
