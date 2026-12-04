@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 1 of the bin plan: the PICK reachability map of the table.
 
-Offline, pure Pinocchio (the IK the oracle runs), no Kit, no GPU. For a brick
+Offline, pure Pinocchio IK, no Kit, no GPU. For a brick
 lying flat on the table at (x, y) with yaw in {0, 90, 180, 270} (the packer
 produces 0 and 270; a jaw line is the same at yaw and yaw+180), and a torso
 Lift, an ARM can PICK the brick when it completes the whole pick chain as a
@@ -431,8 +431,8 @@ def run(out, say):
     extra = {(r["lift"], r["arm"], tuple(r["fam"]), r["x"], r["y"]) for r in again if r["ok"]}
     scan_ok = family_map(rows)
     ok = family_map(rows, extra)
-    # "hard": pickable only thanks to the many-restart re-check (the oracle
-    # tries few restarts at run time, so these spots are a real risk)
+    # "hard": pickable only thanks to the many-restart re-check (an IK solver
+    # that tries few restarts at run time can miss these spots)
     hard = {k for k in ok if ok[k] and not scan_ok.get(k, False)}
     best = {}
     for r in rows + again:

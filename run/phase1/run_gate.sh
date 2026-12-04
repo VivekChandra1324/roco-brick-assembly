@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/../.." || exit 1; export OMNI_KIT_ACCEPT_EULA=YES
 O=$1; shift; mkdir -p $O
 # the run gets its OWN process group (setsid), so the watchdog kills only this
-# run. (Oct 1: it killed every gate process on the machine, so one silent run
+# run. (it killed every gate process on the machine, so one silent run
 # took five parallel runs down with it.)
 LIMIT=${WATCHDOG_S:-240}
 setsid env "$@" OUT=$O CUROBO_TIMEOUT=240 xvfb-run -a uv run bricksim ./run/phase1/${GATE_SCRIPT:-sim_pick_gate.py} > $O/run.log 2>&1 &

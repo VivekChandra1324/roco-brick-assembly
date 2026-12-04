@@ -17,7 +17,7 @@ How the cell of a placed brick is recovered
 -------------------------------------------
 The grid is fixed to the baseplate, so the map from cell to plate-frame position
 is a constant affine transform `p = A @ c + b`. We fit it by least squares from
-the parts whose cell we know (the plan) against the poses the oracle derives for
+the parts whose cell we know (the plan) against the poses the controller derives for
 them, then invert it to read the cell of any brick from its measured pose.
 
 Both sides are expressed in the PLATE frame, so any plate drift during the run

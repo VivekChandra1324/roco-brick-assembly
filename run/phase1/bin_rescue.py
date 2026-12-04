@@ -1,6 +1,6 @@
 """Move a bin brick that cannot be picked to the nearest spot where it can (pure, no Kit).
 
-Nov 15, 2026: rec2/rec3 lost four tasks to ONE bin spot (robot x 0.456,
+Runs rec2 and rec3 lost four tasks to ONE bin spot (robot x 0.456,
 y 0.41-0.43): the left arm fails its joint-margin rule there at every jaw yaw,
 with and without the torso tilt (36 of 36 picks refused). The packer does not
 know the robot's reach. `plan` finds, for every brick without a pick anchor,
@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 
 STUD = 0.008
-BIN = (0.24, 0.66, -0.45, 0.45)                                   # x0, x1, y0, y1 (bin_plan.md)
+BIN = (0.24, 0.66, -0.45, 0.45)                                   # x0, x1, y0, y1 (robot frame, m)
 KEEP = [(0.22, 0.43, 0.22, 0.50), (0.22, 0.43, -0.50, -0.22),      # user_config KeepOut_Boxes_Robot
         (0.262, 0.578, -0.158, 0.158)]                            # plate + 30 mm
 

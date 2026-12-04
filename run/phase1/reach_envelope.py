@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Robust reach envelope for grasping bricks off the table. Offline, no GPU.
 
-This supersedes the coarse first pass in run/phase1/reach_sweep.py, which
-had three weaknesses that made its min/max unreliable:
+This replaces a coarse first sweep (not in this repository), which had three
+weaknesses that made its min/max unreliable:
 
   1. single-start IK from home_q  -> false negatives (a pose is reachable
      but IK did not converge from that one seed);
-  2. it solved every pose with the torso FREE, but the oracle pins the
+  2. it solved every pose with the torso FREE, but the controller pins the
      torso for the pregrasp and transit poses -> it overstated the band;
   3. no collision model  -> it marked near poses reachable that actually
      drive the arm through the torso.
@@ -16,21 +16,21 @@ This tool fixes all three:
   * MULTI-START IK: each pose is tried from home plus several random seeds
     (early exit on the first success), so a "no" means genuinely no
     solution found, not a bad seed.
-  * THE REAL ORACLE CONSTRAINT is the primary result. A cell is "reliable"
+  * THE REAL CONTROLLER CONSTRAINT is the primary result. A cell is "reliable"
     only if: the grasp solves with the torso free AND is holdable
     (torso_flip <= FLIP_HOLD), AND both via points -- pregrasp at
     PRE_GRASP_OFFSET and transit at ABOVE_OFFSET -- solve ARM-ONLY with
-    the torso pinned at the grasp posture (Oracle.py:417).
+    the torso pinned at the grasp posture.
   * SELF-COLLISION: the grasp arm's collision spheres (from the Lula
     yaml) are checked against the torso, base, head and the other arm.
 
 What is still NOT modelled, on purpose:
   * environment collision (plate, bin walls) -- it depends on the very
-    layout we are choosing, so it is measured per candidate in sim with
-    run/phase1/bin_probe.py, not here;
+    layout we are choosing, so it is measured per candidate in the
+    simulator, not here;
   * droop is a fixed FLIP_DROOP rule, not a per-pose dynamics sweep.
 
-Frames (measured, run/phase1/frame_probe.py):
+Frames (measured in the simulator):
   robot x = world y + 0.6  (DEPTH, the reach-critical axis)
   robot y = -world x       (LATERAL)
 

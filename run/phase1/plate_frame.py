@@ -1,6 +1,6 @@
 """Seats and the plate box in the PLATE frame (pure, no Kit).
 
-The robot knocks the plate (CONTRIBUTING.md fact 5). A seat is fixed relative to
+The robot can knock the plate during a build. A seat is fixed relative to
 the plate, so its world pose must follow the plate's full pose (position AND
 rotation), not only its translation. With T0 the plate prim's pose when the
 task starts and T the pose now, the plate moved by D = T @ inv(T0), and
@@ -8,7 +8,7 @@ every seat and the plate box move by D:
 
     T_seat(now) = D @ T_seat(start)
 
-Oct 1, type2/143: the plate moved 6.6 mm at part 18 and every later brick
+On type2/143 the plate moved 6.6 mm at part 18 and every later brick
 failed to snap; the seats then followed the translation only.
 """
 from __future__ import annotations

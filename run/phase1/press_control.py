@@ -1,6 +1,6 @@
 """The guarded press: align, then press with a bounded force (pure, no Kit).
 
-Measured Oct 1 (probe, type2/44, 0.1 mm steps, BrickSim's own pair numbers):
+Measured (probe, type2/44, 0.1 mm steps, BrickSim's own pair numbers):
   * on the true seat every brick snaps after 0-0.1 mm, at 0.5-1.1 N;
   * a brick 4 mm off sits ON the studs: BrickSim's position_error stays at
     4.0 mm while the force climbs to 2-7 N, and it never snaps. The planar
@@ -30,12 +30,12 @@ ALIGN_TRIES = 3
 
 
 def place_tilt_rejected(tilt_deg, max_deg):
-    """PLACE_TILT_MAX_DEG (Nov 26): a placed brick tilted more than max_deg from vertical at the
+    """PLACE_TILT_MAX_DEG: a placed brick tilted more than max_deg from vertical at the
     end of its press counts as failed; max_deg <= 0 = off."""
     if max_deg <= 0 or tilt_deg is None:
         return False
     return float(tilt_deg) > max_deg
-# guarded_steps (Oct 1): quick steps as the old press, with a force cap and a
+# guarded_steps: quick steps as the old press, with a force cap and a
 # jam guard. A slow push lets a tall stack yield (type2/143 part 9: 0.91 N
 # after 6 mm at 2 mm/s; one quick 0.5 mm step snapped it in the old run).
 STEP_M = 0.0005       # m per step
@@ -45,7 +45,7 @@ F_CAP = 3.0           # N: no deeper step above this (slip starts ~2 N)
 JAM_MM = 3.0          # mm: placed bricks pushed this far = a jam, stop going deeper
 # grip servo during the press (the old baseline's PRESS_SERVO_N cell): jaws
 # commanded shut, the gripper drive's maxForce raised 0.03 per step while the
-# press force is under F_TARGET, capped at 0.5. Measured Oct 1: layer-1 bricks
+# press force is under F_TARGET, capped at 0.5. Measured: layer-1 bricks
 # sit on 4-9 stud-hole pairs, so the press force spreads and no pair reached
 # the 1 N gate before the brick slipped in a jaw held at the stock 0.1.
 GRIP_STEP = 0.03

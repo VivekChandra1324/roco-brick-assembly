@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate a converted LeRobot dataset before training (Nov 17, 2026).
+"""Evaluate a converted LeRobot dataset before training.
 
     eval_lerobot.py <dataset dir> [--sample N] [--repo-id roco/brick_place] [--out report.md]
 
@@ -194,7 +194,7 @@ def main():
                 mask = np.where(np.maximum(*mk) > 127, 255, 0).astype(np.uint8)
                 ref = cv2.resize(mproj.dim(raw, mask), (img.shape[1], img.shape[0]), interpolation=cv2.INTER_AREA)
                 psnrs.append(psnr(img, ref))
-            # --all-cams (Nov 28, off by default): the same frame of both wrist cameras (the converter only
+            # --all-cams (off by default): the same frame of both wrist cameras (the converter only
             # resizes them; no masks)
             for k, cam in (("wrist_left", "Wrist_Left_Camera"), ("wrist_right", "Wrist_Right_Camera")):
                 if not a.all_cams or f"observation.images.{k}" not in feats:

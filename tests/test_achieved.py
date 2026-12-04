@@ -8,10 +8,10 @@ Each test pins a way the extraction could be silently wrong, which matters
 because a wrong cell reads as a plausible score rather than as an error:
   1. perfect placement must score full marks (no false negatives)
   2. a ONE STUD shift must cost exactly one brick -- the whole point, and the
-     case the oracle gate and are_parts_connected both miss
+     case the controller's own check and are_parts_connected both miss
   3. a 90 degree turn of a non-square brick must cost a brick
   4. an ejected brick must not match anything
-  5. plate drift must cancel -- the plate moves ~12 mm over a build (SS88), so a
+  5. plate drift must cancel -- the plate moves ~12 mm over a build, so a
      score that moved with it would be meaningless
   6. a grid model that does not fit must RAISE, never return quiet garbage
 """
@@ -92,7 +92,7 @@ def test_perfect_placement_scores_every_brick():
 
 
 def test_one_stud_shift_costs_exactly_one_brick():
-    """The case the oracle gate and are_parts_connected both miss (SS88)."""
+    """The case the controller's own check and are_parts_connected both miss."""
     plate, ideal = _scene()
     actual = dict(ideal)
     shifted = actual[2].copy()
@@ -202,7 +202,7 @@ def test_a_flat_reference_set_is_rejected_not_guessed():
     # version of this guard counted the fits instead and rejected 4 of 8 real
     # tasks in a sweep (walls one brick deep).
     achieved, info = build_achieved(flat, plate, ideal, dict(ideal), LIB)
-    # §145 UPDATED THIS CONTRACT. The y-flip pair still ties, but a tie confined
+    # The y-flip pair still ties, but a tie confined
     # to an axis the reference cannot resolve is a coordinate convention, not
     # information, so `fit_grid` now COLLAPSES it to the positive direction and
     # reports one fit. Refusing instead cost a whole task (type2/11: 15 of 22
@@ -216,7 +216,7 @@ def test_a_flat_reference_set_is_rejected_not_guessed():
 def test_ambiguity_that_DOES_change_the_answer_still_raises():
     """The guard must still fire when a tie is NOT explained by degeneracy.
 
-    §145 narrowed this guard: a tie whose orientations differ only by flipping an
+    A tie whose orientations differ only by flipping an
     axis the reference cannot resolve is now settled by convention. So a flat
     reference set no longer reaches the guard at all -- that is the fix, not a
     regression. The guard must still fire for a tie that degeneracy does NOT
@@ -251,7 +251,7 @@ def test_ambiguity_that_DOES_change_the_answer_still_raises():
 # BrickSim canonicalises every brick so its long side runs along +x and encodes
 # the rotation in the connection. Getting this wrong is not hypothetical: a
 # naive walk using raw goal x/y reported a false one-stud error on the single
-# edge with mismatched footprints (§90).
+# edge with mismatched footprints.
 
 from eval.achieved import (canonical_origin, cross_check_export,  # noqa: E402
                            expected_connection)
@@ -264,7 +264,7 @@ def test_canonical_origin_long_side_already_along_x():
 
 
 def test_canonical_origin_long_side_along_y_shifts_by_L():
-    """L < W: yaw 1 and the origin shifts by L, per voxel_grid.py:152-158."""
+    """L < W: yaw 1 and the origin shifts by L, per BrickSim's topology/voxel_grid.py."""
     b = {"x": 3, "y": 4, "z": 0, "ori": 0, "brick_id": 3}   # 2x6 -> L=2, W=6
     assert canonical_origin(b, LIB) == ((3 + 2, 4), 1)
 

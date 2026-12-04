@@ -30,7 +30,7 @@ if ! ps -eo args | grep -q "[p]lanner_server.py"; then
 fi
 { echo "task: $TASK"; echo "label: $LABEL"; echo "started: $(date '+%Y-%m-%d %H:%M')";
   echo "commit: $(git rev-parse --short HEAD)"; echo "settings: VIDEO=1 TASK_MODE=1 SNAPSHOT=1 $*"; } > "$D/settings.txt"
-# KIT_START_GAP=<s> (Nov 20, default 0 = off): parallel runs start at least <s>
+# KIT_START_GAP=<s> (default 0 = off): parallel runs start at least <s>
 # seconds apart (two Kit apps starting together fail with "Address already in
 # use"). A background sleep keeps the lock for <s> seconds after our start.
 if [ "${KIT_START_GAP:-0}" -gt 0 ]; then

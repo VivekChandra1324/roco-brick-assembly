@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Support risk of BrickGPT designs (Nov 28, 2026). OFFLINE.
+"""Support risk of BrickGPT designs. OFFLINE.
 
     python run/brickgpt/support_risk.py designs.jsonl [--top N] [--out ranked.jsonl]
 
@@ -15,7 +15,7 @@ Per design (bricks [h, w, x, y, z]; only bricks above layer 0 count, layer 0 sit
   risk        up_1x2 + weak + on_narrow (a brick can count more than once: it is worse)
   thin_high   (reported apart, not in risk) bricks on layer >= 3 that are one stud wide with no brick of their
               layer beside their long side: a single-thickness wall high up, which may tip sideways under the
-              press (as hard task 11's tower). Nov 28: the SUPPORT_MIN=3 designs build walls from 1x4 / 1x6.
+              press (as hard task 11's tower). The SUPPORT_MIN=3 designs build walls from 1x4 / 1x6.
 """
 from __future__ import annotations
 

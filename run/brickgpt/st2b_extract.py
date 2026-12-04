@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""StableText2Brick -> one compact JSONL row per structure, plus statistics (Nov 26, 2026). OFFLINE.
+"""StableText2Brick -> one compact JSONL row per structure, plus statistics. OFFLINE.
 
     uv run --no-project --with pyarrow python run/brickgpt/st2b_extract.py [raw dir] [out.jsonl]
 
@@ -18,7 +18,7 @@ with no brick under any of their studs: they need a subassembly, so the structur
 
 Manifests (only structures that use our library; exact duplicate brick lists removed, the first kept):
   tier1_0group.jsonl    hanging == 0: buildable bottom-up one brick at a time; step 2 runs on these
-  tier2_hanging.jsonl   hanging >= 1: parked; only after ACT is trained and evaluated (Nov 26 plan)
+  tier2_hanging.jsonl   hanging >= 1: parked; only after ACT is trained and evaluated
 The split is the dataset's own train/test; it is by object (checked: no object_id in both).
 """
 from __future__ import annotations

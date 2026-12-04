@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Where should the base plate go? Worst-corner manipulability search.
 
-Offline, pure Pinocchio, no Kit, no GPU. Implements the Sep 18, 2026 method
-(the plate search):
+Offline, pure Pinocchio, no Kit, no GPU. Implements the plate search:
 
   1. the plate centre sits on robot y = YC (the method locks y = 0; the current
      layout's y = +0.09 is run beside it as a reference row);
@@ -21,12 +20,12 @@ Offline, pure Pinocchio, no Kit, no GPU. Implements the Sep 18, 2026 method
   5. a candidate X is VALID if every point has a feasible solution for BOTH arms;
      its score is min over points of min(w_left, w_right); the best X maximises it.
 
-Tool orientation is the one the oracle really uses at the press: the tip z-axis
-points UP (measured on 10,326 press rows of the 2651 baseline: z-axis (0,0,1.00),
+Tool orientation is the one the controller really uses at the press: the tip z-axis
+points UP (measured on 10,326 press rows: z-axis (0,0,1.00),
 yaw 0 deg or 90 deg). A brick can sit at either yaw, so a point needs a feasible
 solution for yaw family A {0, 180} AND family B {90, 270}.
 
-The torso is held at the home command (Lift 0.2, torso_flip 0.5), as the oracle
+The torso is held at the home command (Lift 0.2, torso_flip 0.5), as the controller
 holds it; only the 7 arm joints move.
 
 Everything is logged to OUT (default run/phase1/results/plate_opt/<stamp>/):
@@ -87,7 +86,7 @@ P = {
     "Z_TOP": _envf("Z_TOP", str(round(SEAT_Z_HIGH + GRASP_H + PREPLACE, 4))),
     "MARGIN": _envf("MARGIN", "0.05"),
     "SEEDS": int(_envf("SEEDS", "40")),
-    "MAX_ITERS": int(_envf("MAX_ITERS", "10000")),   # the oracle's default
+    "MAX_ITERS": int(_envf("MAX_ITERS", "10000")),   # the old controller's default
     "SELF_CLEAR": _envf("SELF_CLEAR", "0.005"),
     "WORKERS": int(_envf("WORKERS", str(max(1, (os.cpu_count() or 2) - 2)))),
     "TEXT_WINDOW": [0.35, 0.45],                      # the method's own X window
@@ -212,7 +211,7 @@ def solve_task(task):
     rows = []
     for k in range(P["SEEDS"]):
         q0 = r.home_q.copy()
-        if k > 0:                       # seed 0 = home, like the oracle's fallback
+        if k > 0:                       # seed 0 = home, like the old controller's fallback
             q0[idx] = rng.uniform(lo, hi)
         t0 = time.time()
         q, log = r.IK({ee: T}, q0, names, MAX_ITERS=P["MAX_ITERS"])

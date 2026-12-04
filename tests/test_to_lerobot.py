@@ -246,7 +246,7 @@ def _one_episode_root(tmp_path, name, meta_extra):
 
 
 def test_segment_b_and_commanded_target(tmp_path):
-    """Nov 26: --segment b keeps only the rows from the handover pose to first contact;
+    """--segment b keeps only the rows from the handover pose to first contact;
     --target cmd puts the goal from the commanded grasp (tip_seat_T_cmd) in the target vector."""
     pytest.importorskip("lerobot")
     pytest.importorskip("pinocchio")
@@ -281,13 +281,13 @@ def test_segment_b_skips_episodes_without_markers(tmp_path):
 
 
 def test_generated_test_tasks_are_refused(tmp_path, monkeypatch):
-    """Nov 26: held-out procedural and BrickGPT OOD tasks never reach a training dataset."""
+    """Held-out procedural and BrickGPT OOD tasks never reach a training dataset."""
     assert tl.test_task("type2_gen_ood_bookshelf_6726fdc4")
     assert tl.test_task("type2_gen_proc_wall_015")                # held out (the last 2 per archetype)
     for t in ("stepped_tower", "bench", "coffee_table", "piano", "chair", "table", "bookshelf", "locomotive", "sofa",
               "pyramid", "pyramid2", "arch", "castle", "robot"):
         assert tl.test_task(f"type2_gen_show_{t}")
-    assert tl.test_task("type2_gen_hand_house_04")                # hand family, held out (Nov 29)
+    assert tl.test_task("type2_gen_hand_house_04")                # hand family, held out
     assert not tl.test_task("type2_gen_hand_arch_00")           # hand family, train candidate
     assert not tl.test_task("type2_gen_proc_wall_000")            # train
     assert not tl.test_task("type2_145")

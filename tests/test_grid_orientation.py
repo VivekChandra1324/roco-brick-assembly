@@ -1,4 +1,4 @@
-"""Grid-orientation ambiguity on a one-brick-deep wall (§145).
+"""Grid-orientation ambiguity on a one-brick-deep wall.
 
 `build_achieved` fits `p = A c + b` by trying eight physical grid orientations and
 keeping every one whose residual is under 0.5 mm. If two survive AND they disagree

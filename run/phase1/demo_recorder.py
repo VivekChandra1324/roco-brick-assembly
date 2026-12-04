@@ -1,4 +1,4 @@
-"""RECORD_DEMO=1: one episode per brick, for imitation learning (Nov 1).
+"""RECORD_DEMO=1: one episode per brick, for imitation learning.
 
 An episode is one brick: from the start of its pick to the end of its retreat
 (or its failure recovery). The planner is the teacher; the episode keeps what
@@ -47,7 +47,7 @@ class _Cv2Writer:
 
 class _H264Writer:
     """H.264 (libx264) through PyAV, constant quality `crf` (18 = visually
-    lossless; Nov 14). One encode at a known quality; every frame is written."""
+    lossless). One encode at a known quality; every frame is written."""
     def __init__(self, path, w, h, fps, crf):
         import av
         if w % 2 or h % 2:

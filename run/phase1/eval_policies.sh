@@ -1,5 +1,5 @@
 #!/bin/bash -l
-# Policy evaluation in the simulator (Nov 29, 2026): every checkpoint x task x noise seed, one first pass each,
+# Policy evaluation in the simulator: every checkpoint x task x noise seed, one first pass each,
 # STOP_ON_FAIL=0 (the run goes on after a failed brick: per-brick and "before the first failure" both count).
 #   run/phase1/eval_policies.sh <parallel> <name>=<checkpoint dir>[@KEY=VAL,...] [...] -- <task> [...]
 #   (e.g. act50kte=<dir>@POLICY_ACT_ENSEMBLE=0.01: inference settings per checkpoint entry;

@@ -3,7 +3,7 @@
 A brick on layer >= 1 may rest on the layer below over only part of its
 length (type2/18 part 3: 4 of 8 studs, all on one half). The jaws hold the
 brick at its centre, so the press pushes at the edge of the support and tips
-the brick (Oct 1). The fix used by assembly cells is to push where the part is
+the brick. The fix used by assembly cells is to push where the part is
 supported. Here: hold the brick at the centroid of its SUPPORTED studs, along
 its long axis (local x), clipped so the pads stay one stud inside the ends.
 
@@ -42,7 +42,7 @@ def covers(seat, L, W, x, y):
 def supported_studs(seat, L, W, below, sizes):
     """How many studs of this brick rest on a brick of `below` (seats of the
     layer under it). 0 on layer >= 1 means nothing holds the brick from below:
-    a press from above goes into empty space (Nov 14: type2/C part 8 hangs
+    a press from above goes into empty space (type2/C part 8 hangs
     under part 9; 13 of 591 type2 bricks are like this)."""
     return sum(1 for x, y, u in stud_centres(seat, L, W)
                if any(covers(b, *sizes[b["part"]], x, y) for b in below))
@@ -53,7 +53,7 @@ def support_offset(seat, L, W, below, sizes, min_shift=0.5 * STUD, min_gap=0.0):
     that rest on a brick of the layer below, clipped to +-(L/2 - 1) studs.
     0 on layer 0 (the plate supports everything), when nothing below supports
     it, or when the centroid is within `min_shift` of the centre.
-    `min_gap` (Oct 31): also 0 unless the brick's centre lies more than this
+    `min_gap`: also 0 unless the brick's centre lies more than this
     outside the supported studs, i.e. the brick hangs off its support (type2/2
     part 5: 20 mm). Half-supported bricks (type2/18: 4 mm) keep the centre."""
     if seat["layer"] == 0:

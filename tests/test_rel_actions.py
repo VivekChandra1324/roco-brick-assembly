@@ -1,4 +1,4 @@
-"""--rel-actions (Nov 30): fast_loader.rel_action_stats and to_rel on a hand-made part, and the policy runner's
+"""--rel-actions: fast_loader.rel_action_stats and to_rel on a hand-made part, and the policy runner's
 add-back. Plain numbers, no dataset, no Kit."""
 import os
 import sys

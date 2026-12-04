@@ -78,7 +78,7 @@ VIA = None          # set in main(): (ee, q_arm) -> the same posture 10 cm highe
 VIA_COUNT = {}
 
 
-# The persistent command target (Oct 1). Building every command from the
+# The persistent command target. Building every command from the
 # MEASURED joints re-commands the joints that are NOT moving (torso lift,
 # torso flip, head, the parked arm) at their sagged values, so they ratchet
 # down under gravity: the lift read 0.200 -> 0.178 -> 0.156 in one task run.
@@ -159,7 +159,7 @@ async def movej(env, cli, ee, q_goal_arm, world, tag):
                     VIA_COUNT["used"] = VIA_COUNT.get("used", 0) + 1
     if not path and os.environ.get("STAGED_MOVEJ", "1") == "1":
         # a STAGED joint move: first the wrist (j5-j7) to its goal values, then
-        # the rest; or the shoulder/elbow (j1-j4) first. Oct 1 replay of a
+        # the rest; or the shoulder/elbow (j1-j4) first. A replay of a
         # refused home move (wrist turn 169 deg): refused with NO obstacles,
         # the straight joint line is blocked between 0.5 and 0.75 of the way,
         # and both staged orders plan.
@@ -196,7 +196,7 @@ async def movej(env, cli, ee, q_goal_arm, world, tag):
 async def hard_reset_home(env, home):
     """Test-harness reset: put the robot's joints at home directly, then hold
     home as the target. Not a physical move -- it exists so that one failed
-    brick cannot spoil the next (the Oct 1 pile-up). Counted in the summary."""
+    brick cannot spoil the next (a pile-up seen in testing). Counted in the summary."""
     pos = np.zeros(len(env.robot.dof_names))
     for i, n in enumerate(env.robot.dof_names):
         if n in JOINT_NAMES:

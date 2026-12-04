@@ -12,10 +12,10 @@ up to 88 mm). To hold the plate still, each task gets its own Position:
     Position_task = wanted centre - Rz(yaw_plate) . hint_task
 
 This needs no starter-file change: the run tools already write one config per
-task (`oracle_run.make_user_config`), and this module only edits the Position
+task (sim_pick_gate.py calls apply_plate_lock), and this module only edits the Position
 inside that per-task copy. The hint is recomputed exactly as `Task.py` does.
 
-Checked against the simulator's own output (Sep 21, 2026): for type2/18 the
+Checked against the simulator's own output: for type2/18 the
 predicted plate centre (0.2840, 0.1140) equals the centre of its four traced
 brick seats to the millimetre, and every traced seat sits at Position + grid.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hand-style structure families with random sizes (Nov 29, 2026). OFFLINE.
+"""Hand-style structure families with random sizes. OFFLINE.
 
     python run/brickgpt/hand_gen.py [--per 6] [--seed 0] [--out datasets/brickgpt_showcase/hand_gen.jsonl]
 
@@ -34,7 +34,7 @@ import support_risk as sr    # noqa: E402
 
 LIB = {(2, 4), (2, 6), (1, 8), (1, 4), (1, 6), (2, 2)}           # 1x2 left out on purpose
 MINSUP, MAX_N, HELD_OUT = 4, 30, 2
-# MAX_CLASH (Nov 29): first 12 (the chair's count). The hand-made show3 builds then showed that 7 of their 8
+# MAX_CLASH: first 12 (the chair's count). The hand-made show3 builds then showed that 7 of their 8
 # placement failures (castle 21/23/25, pyramid 10/14/18, arch 4) were finger-clash bricks: the descent pushed the
 # placed neighbour 2-12 mm. So 0, as the procedural training structures (proc_gen.py).
 MAX_CLASH = int(os.environ.get("MAX_CLASH", "0"))

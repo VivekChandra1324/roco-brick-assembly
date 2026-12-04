@@ -52,7 +52,7 @@ def test_seat_variant_takes_the_smaller_turn():
 
 
 def test_min_gap_keeps_half_supported_bricks_at_the_centre():
-    # Oct 31: the type2/18 pinwheel bricks rest on one half; their supported
+    # The type2/18 pinwheel bricks rest on one half; their supported
     # studs reach 4 mm from the centre. Shifting them broke type2/18 (1 of 4).
     s = T18[1]
     below = [b for b in T18 if b["layer"] == s["layer"] - 1]
@@ -75,7 +75,7 @@ def test_supported_studs_half_supported_pinwheel():
 
 
 def test_supported_studs_zero_for_a_hanging_brick():
-    # type2/C part 8 (Nov 14): a 2x2 on layer 5 with nothing on layer 4 under it
+    # type2/C part 8: a 2x2 on layer 5 with nothing on layer 4 under it
     hang = {"part": 8, "layer": 5, "rx": 0.0, "ry": -0.032, "yaw": 0.0}
     other = {"part": 6, "layer": 4, "rx": 0.0, "ry": 0.0, "yaw": 0.0}
     assert ps.supported_studs(hang, 2, 2, [other], {6: (2, 2), 8: (2, 2)}) == 0

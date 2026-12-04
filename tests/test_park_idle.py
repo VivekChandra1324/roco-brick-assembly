@@ -1,4 +1,7 @@
-"""SS185: `_park_idle` must be truthful and surgical. Pure logic, no Kit.
+"""`_park_idle` must be truthful and surgical. Pure logic, no Kit.
+
+NOTE: this tests a verbatim copy (below) of the idle-arm parking rule of the
+earlier controller; the rule itself is not used by run/phase1/sim_place_gate.py.
 
 The failure this guards against is specific: locking the idle arm at home in the
 cuRobo request while the SIMULATOR leaves it somewhere else. cuRobo would then
@@ -8,7 +11,7 @@ it true must always agree.
 """
 import numpy as np
 
-# joint order from config/user_config.json / Oracle.JOINT_NAMES
+# joint order from config/user_config.json
 L_IDX = np.arange(2, 9)
 R_IDX = np.arange(11, 18)
 ARM_IDX = {"tip_l": L_IDX, "tip_r": R_IDX}
@@ -29,7 +32,7 @@ class _Fake:
         self.cur_q = np.asarray(cur_q, float)
         self.pin = type("P", (), {"home_q": HOME})()
 
-    # verbatim logic of Oracle._park_idle
+    # verbatim logic of the earlier controller's _park_idle
     def park(self, ee, posture, part_id=0):
         idle = "tip_r" if ee == "tip_l" else "tip_l"
         idx = ARM_IDX[idle]

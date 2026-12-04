@@ -1,4 +1,4 @@
-"""Named setting presets (Nov 25, 2026).
+"""Named setting presets.
 
 PRESET=v1 fills in default switches before the gate reads them. A key that is
 already set in the environment (also to an empty value) is kept, so a per-task
@@ -12,7 +12,7 @@ PRESETS = {
         "RELAX_ZONE_M": "0.005", "LIFT_ACCEPT_MM": "80", "DIRECT_NEXT": "1",
         "DESCENT_GUARD_NB_MM": "10", "CARRY_FLIP_RETRY": "1", "SUPPORT_CHECK": "1",
         "SEAT_CLEAR_END_MM": "0.4", "BIN_RESCUE": "1", "ORDER_FREE": "1",
-        # fixes of Nov 17-25 judged safe for every task (review, Nov 25)
+        # fixes judged safe for every task (after a review)
         "OTHER_HOME_ON_REFUSAL": "1",
     },
 }

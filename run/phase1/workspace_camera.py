@@ -1,4 +1,4 @@
-"""WORKSPACE_CAM=1: one fixed camera beside the table, aimed at the plate (Nov 7, 2026).
+"""WORKSPACE_CAM=1: one fixed camera beside the table, aimed at the plate.
 
 Why (`run/phase1/camera_views.py`): the head camera
 sees 0 % of the plate in the home pose; tilted down, the hand hides the seat in

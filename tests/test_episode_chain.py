@@ -117,7 +117,7 @@ def test_flags_of_a_brick_row():
 
 
 def test_gate_rejected_attempt_is_dropped_and_noisy_retry_counts_as_recipe():
-    """Nov 26 (teacher): attempt 0 of brick 2 snapped but was rejected by PLACE_TILT_MAX_DEG (ok False);
+    """Teacher mode: attempt 0 of brick 2 snapped but was rejected by PLACE_TILT_MAX_DEG (ok False);
     retry 1 (RETRY_PLAIN=1 RETRY_IDX=1, a fresh noise draw) places it. The chain holds brick 2 once, from
     the retry, and the retry's method is the recipe."""
     t = {

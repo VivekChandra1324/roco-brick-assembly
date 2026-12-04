@@ -34,7 +34,7 @@ def test_gripper_order_keeps_layers_and_does_not_add_clashes():
 # type2/17 (cells x 8 mm): part 12 (2x1, layer 1) on cells (1,17)(2,17) bridges
 # part 4 (2x1, cells (0,17)(1,17)) and part 1 (1x2, cells (2,16)(2,17)).
 # Part 1's free stud (2,16) is under the y- finger; part 4's free stud (0,17)
-# lies beyond part 12's end (Oct 31, E0: the finger pushed part 1 with 3.5 N).
+# lies beyond part 12's end (E0: the finger pushed part 1 with 3.5 N).
 S = 0.008
 T17 = {
     12: {"part": 12, "layer": 1, "rx": 1.5 * S, "ry": 17 * S, "yaw": 0.0},
@@ -55,7 +55,7 @@ def test_lower_zone_ignores_same_layer_and_layer_zero_bricks():
 
 
 def test_raise_pinch_only_for_long_bricks():
-    # Nov 1, all fixed-plate runs: 2-stud bricks slipped 6-8 mm in the jaws
+    # All fixed-plate runs: 2-stud bricks slipped 6-8 mm in the jaws
     # with the higher pinch (type2/17 parts 12, 22) and snapped without it;
     # 4+ stud bricks needed it (type2/18 part 3) or did not mind it
     assert bo.raise_pinch((2, 1), [1, 5], 3) is False          # type2/17 part 12

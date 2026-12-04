@@ -1,4 +1,4 @@
-"""The training holdout is by structure (run/hpc/train_policy.py, Nov 29): one per group, the same starter task in
+"""The training holdout is by structure (run/hpc/train_policy.py): one per group, the same starter task in
 every part, fixed by the seed."""
 import os
 import sys

@@ -1,5 +1,4 @@
-"""One chain of episodes per task: the first pass and its retry runs joined
-(Nov 17, 2026).
+"""One chain of episodes per task: the first pass and its retry runs joined.
 
 A task is recorded as a tree of runs. The first pass places the bricks in
 order; when a brick fails, a retry run restores the scene saved BEFORE that
@@ -34,7 +33,7 @@ import sys
 # settings that only steer the retry machinery or the recording, not the controller
 CONTROL_KEYS = {"RESTORE_FROM", "ONLY", "SNAPSHOT_AFTER", "SNAPSHOT", "RETRY_PLAIN", "VIDEO",
                 "TASK_MODE", "VIDEO_FULL", "CUROBO_TIMEOUT", "GATE_SCRIPT",
-                "RETRY_IDX"}   # Nov 26: the retry index only changes the teacher noise draw (teacher_noise.py)
+                "RETRY_IDX"}   # The retry index only changes the teacher noise draw (teacher_noise.py)
 
 _SNAP = re.compile(r"before_part(\d+)\.json$")
 

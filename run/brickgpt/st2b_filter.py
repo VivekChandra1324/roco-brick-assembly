@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step 2 (Nov 26, 2026): offline build checks on tier1_0group structures. No simulator.
+"""Step 2: offline build checks on tier1_0group structures. No simulator.
 
     python run/brickgpt/st2b_filter.py [tier1 jsonl] [out jsonl]
 
@@ -66,7 +66,7 @@ def stud_points(bricks):
 
 def envelope(points):
     """(layer, |dx|, |dy|) studs -> Pareto front of (layer, r), r = distance from the plate centre in studs.
-    Nov 26: the first version compared |x| and |y| separately; the completed tasks are long and thin, so a stud
+    The first version compared |x| and |y| separately; the completed tasks are long and thin, so a stud
     3 x 2.5 studs out on layer 2 counted as unreachable while the same tasks reached 8.5 studs out at that height."""
     pts = sorted({(p[0], (p[1] ** 2 + p[2] ** 2) ** 0.5) for p in points}, reverse=True)
     front = []

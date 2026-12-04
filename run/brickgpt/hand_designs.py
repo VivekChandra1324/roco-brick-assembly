@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hand-made showcase structures (Nov 29, 2026). OFFLINE.
+"""Hand-made showcase structures. OFFLINE.
 
     python run/brickgpt/hand_designs.py [--out datasets/brickgpt_showcase/designs_hand.jsonl] [--show]
 
@@ -44,7 +44,7 @@ def pyramid():
 
 
 def pyramid2():
-    """The pyramid with a new top (Nov 29, after show3): the old top tier was two 2x4 side by side on one layer;
+    """The pyramid with a new top (after show3): the old top tier was two 2x4 side by side on one layer;
     the second one was pressed in tilted 14.8 deg (one finger lands on its neighbour, finger clash) and pushed the
     structure 11-12 mm, so no retry could place it. Now one 2x4 bridges the 6x6 ring (4 studs, one row at each
     end, centre over the span) and the 2x2 cap sits on its middle: no two bricks side by side on the top layers."""

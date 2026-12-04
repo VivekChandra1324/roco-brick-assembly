@@ -1,4 +1,4 @@
-"""Where do the cameras look, and what would a better workspace view be? (Nov 7, 2026)
+"""Where do the cameras look, and what would a better workspace view be?
 
 Offline, no simulator. Robot frame (base `vega_1u`), metres, radians.
 

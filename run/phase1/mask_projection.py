@@ -1,4 +1,4 @@
-"""Brick masks drawn from known poses (Nov 7, 2026). Pure numpy + cv2, no Kit.
+"""Brick masks drawn from known poses. Pure numpy + cv2, no Kit.
 
 BrickCraft (arXiv 2605.07605) points the policy at the bricks of one assembly
 step by dimming the workspace image outside two masks. We draw the masks from

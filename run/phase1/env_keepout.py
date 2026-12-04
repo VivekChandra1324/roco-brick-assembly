@@ -2,7 +2,7 @@
 
 The packer (`arrange_parts_in_workspace`, inside `Env.setup_task`) avoids the
 prims listed in the workspace's `lego:workspace_obstacles` relationship, at
-its fixed 1.6 cm clearance. Measured Sep 25: no brick
+its fixed 1.6 cm clearance. Measured: no brick
 closer than 3 cm to the plate edge can be picked, so its 1.7 cm bricks are
 lost. This subclass adds ONE phantom prim -- the plate footprint grown by
 PHANTOM_M on every side -- to that relationship before the parent packs, so
@@ -37,7 +37,7 @@ class KeepOutEnv(Env):
         self.phantom_m = float(phantom_m)
         self.phantom_h = float(phantom_h)
         # extra keep-out boxes in the ROBOT frame: (x0, x1, y0, y1); the packer
-        # avoids them too (Sep 25: the bands beside the shoulders are pickable
+        # avoids them too (the bands beside the shoulders are pickable
         # but cuRobo cannot carry from them, so no brick may spawn there)
         self.extra_boxes = [tuple(float(v) for v in b) for b in extra_boxes]
         self.phantom = None
@@ -65,7 +65,7 @@ class KeepOutEnv(Env):
         xf.AddScaleOp().Set(Gf.Vec3d(sx + 2 * m, sy + 2 * m, h))
         cube.CreateDisplayColorAttr([Gf.Vec3f(1.0, 0.5, 0.0)])
         cube.CreateDisplayOpacityAttr([0.25])
-        UsdGeom.Imageable(cube).MakeInvisible()   # the packer reads its shape only; RTX drew it solid (Oct 30)
+        UsdGeom.Imageable(cube).MakeInvisible()   # the packer reads its shape only; RTX drew it solid
         ws = stage.GetPrimAtPath("/World/LegoWorkspace")
         ws.GetRelationship("lego:workspace_obstacles").AddTarget(Sdf.Path(PHANTOM_PATH))
         self.phantom = {"path": PHANTOM_PATH, "centre_world": [wx, wy], "margin_m": m,

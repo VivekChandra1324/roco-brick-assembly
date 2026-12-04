@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Gates 3 + 4 of the controller plan (docs/how_it_works.md) in the SIMULATOR: the full 10-phase
-cycle for one brick, on every LAYER-0 brick of a task (they rest on the plate
-alone, so each can be placed in a fresh scene, independent of the others).
+"""The scripted controller in the SIMULATOR (docs/how_it_works.md): the 10-phase cycle for one brick.
+
+With TASK_MODE=1 (what run/phase1/run_task.sh uses) it builds a whole task in build
+order in one scene; without it, it places every LAYER-0 brick of a task, each in a
+fresh scene (they rest on the plate alone, so they are independent). With
+POLICY_CKPT=<dir> the learned policy does the approach (phase 7 up to first
+contact) and the controller does the rest.
 
   1  home
   2a MoveJ   home -> transit anchor above the brick           (cuRobo, empty hand)
@@ -18,12 +22,19 @@ alone, so each can be placed in a fresh scene, independent of the others).
 
 The seat: the plate centre measured in the sim (centre of the plate prim's
 extent) + the brick's offset from the task file (plate_x_lift.brick_rel, checked
-against real placements on Sep 21). The tool pose at the seat keeps the brick's
+against real placements). The tool pose at the seat keeps the brick's
 measured pose in the hand: T_tip_seat = T_seat @ inv(T_tip^-1 T_brick).
 
-Usage (planner server up):
+Usage (planner server up; normally through run/phase1/run_task.sh):
   TASK_PATH=Multiple_Tasks/tasks/type2/44 xvfb-run -a uv run bricksim ./run/phase1/sim_place_gate.py
 Env: TASK_PATH, ONLY (parts), LIMIT, OUT, PRESS_MAX (0.006), TASK_MODE (1: the whole task in build order, one scene)
+
+SWITCHES. Behaviour is set by environment variables, each documented where it is
+read. "(off)" or "default ..." in those comments is the CODE default. The final
+runs use PRESET=v1 (run/phase1/presets.py), which turns on the recipe that
+completed the starter tasks (SUPPORT_CHECK, BIN_RESCUE, ORDER_FREE, ...); the
+teacher runs add TEACHER_SEED and the noise switches, and the evaluation adds
+POLICY_CKPT (run/phase1/eval_policies.sh).
 """
 from __future__ import annotations
 
@@ -40,7 +51,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "curobo"))
-# PRESET=v1 (Nov 25, off): fill default switches before anything reads them; KEY=VAL wins
+# PRESET=v1 (off): fill default switches before anything reads them; KEY=VAL wins
 import presets as _presets       # noqa: E402
 _PRESET_APPLIED = _presets.apply_preset(os.environ)
 if _PRESET_APPLIED:
@@ -52,19 +63,19 @@ PRESS_MAX = float(os.environ.get("PRESS_MAX", "0.006"))
 PRE = float(os.environ.get("CARRY_END", "0.150"))   # (legacy single value; see CARRY_HEIGHTS)
 # GRASP_OVER_SUPPORT=1: hold an upper-layer brick over the studs that rest on
 # the layer below, so the press pushes through the support (press_support.py)
-OVER_SUPPORT = os.environ.get("GRASP_OVER_SUPPORT", "1") == "1"   # default on since Oct 31, with the gap rule
+OVER_SUPPORT = os.environ.get("GRASP_OVER_SUPPORT", "1") == "1"   # default on, with the gap rule
 GRIP_DESCEND = float(os.environ.get("GRIP_DESCEND", "0.0"))  # m, hand descent during the close
 # PRESS_MODE=guarded: touch down, re-align on the measured lateral error, then
 # an admittance press holding ~1.5 N (press_control.py); "steps" = the old
 # 0.5 mm position steps
-PRESS_MODE = os.environ.get("PRESS_MODE", "guarded")   # default since Oct 1 (18/28 on type2/44)
+PRESS_MODE = os.environ.get("PRESS_MODE", "guarded")   # default (18/28 on type2/44)
 PRESS_STEP = float(os.environ.get("PRESS_STEP", "0.0005"))      # m per press step
 # a test-only seat shift along the seat's x axis (mm): 4 mm = half a stud, so
 # the brick lands ON the studs, as the failing presses do (slip-force probe)
 SEAT_OFFSET_MM = float(os.environ.get("SEAT_OFFSET_MM", "0"))
 TILT_PICK_MAX = float(os.environ.get("TILT_PICK_MAX", "5.0"))   # deg; a brick tilted more is not a top-down pick
 CARRY_HEIGHTS = [float(v) for v in os.environ.get("CARRY_HEIGHTS", "0.150,0.075,0.0384").split(",")]
-# (Oct 1: ending it at the pre-place +38.4 mm made cuRobo refuse the goal once the
+# (ending it at the pre-place +38.4 mm made cuRobo refuse the goal once the
 # tower stood two layers high -- the gripper's collision spheres reach the tower
 # top. Ending 150 mm up and descending with MoveL mirrors the pick side.)
 
@@ -106,7 +117,7 @@ async def main():
     env = make_env(run_dir, cfg_path, cfg)
     await env.reset()
 
-    # COMPONENT DECOUPLING (Oct 30). DUMP_SPAWN=<file>: write every bin brick's
+    # COMPONENT DECOUPLING. DUMP_SPAWN=<file>: write every bin brick's
     # world pose right after the packer placed it, then exit. SPAWN_MAP=<file>:
     # put the bin bricks back where the FULL task's packer put them (a
     # checkpoint task has fewer bricks to pack, so the packer would move them).
@@ -129,7 +140,7 @@ async def main():
         return n
 
     apply_spawn_map()
-    # RESTORE_FROM=<snapshot json> (Oct 30): restart at brick k from the exact
+    # RESTORE_FROM=<snapshot json>: restart at brick k from the exact
     # scene saved at its start: every part's pose, BrickSim's live connections
     # (export_lego -> create_connection), then the robot's joints and targets.
     SNAP = json.load(open(os.environ["RESTORE_FROM"])) if os.environ.get("RESTORE_FROM") else None
@@ -151,7 +162,7 @@ async def main():
             nconn += 1
         print(f"[place] RESTORE {os.environ['RESTORE_FROM']}: {len(SNAP['parts']) - nmiss} part poses, "
               f"{nconn} connections, {nmiss} path mismatches", flush=True)
-    # BIN_RESCUE=1 (Nov 15, off): before the simulation plays, move every bin
+    # BIN_RESCUE=1 (off): before the simulation plays, move every bin
     # brick that has NO pick anchor to the nearest free spot that has one
     # (bin_rescue.py). rec2/rec3: one bin spot (x 0.456, y 0.41-0.43) refused 36
     # of 36 picks and stopped four tasks; the packer does not know the reach.
@@ -186,7 +197,7 @@ async def main():
             return False
 
         mv, RESCUE["stuck"] = brs.plan(binb, _has_anchor)
-        # BIN_RESCUE_PARTS=<ids> (Nov 17, off): also move these bricks, which HAVE a
+        # BIN_RESCUE_PARTS=<ids> (off): also move these bricks, which HAVE a
         # pick anchor but no carry path from it (type2/17 part 8 at y 0.426: every
         # carry end needs L_arm_j3 to turn ~4.9 rad; cuRobo refuses). The new spot
         # must be 40 mm nearer y = 0; no other brick is moved by this pass.
@@ -209,7 +220,7 @@ async def main():
                 mv[k_f] = m_f[k_f]
             else:
                 RESCUE["stuck"].append(k_f)
-        # BIN_CLEAR="x0,x1,y0,y1" (Nov 22, off): move the loose bricks out of this box (robot
+        # BIN_CLEAR="x0,x1,y0,y1" (off): move the loose bricks out of this box (robot
         # frame, m) before the group layout. 68: both arms reach only the bin centre (x
         # 0.54-0.60, y -0.06..0.06); a two-arm group (DUAL_CARRY) must lie there, but loose
         # bricks and other groups filled it (g68q, g68r: no free spot)
@@ -239,13 +250,13 @@ async def main():
                 position=pw[:3], orientation=np.array(sb._quat(Tw)))
             RESCUE["moved"][oid] = {"from": [round(binb[oid][0], 3), round(binb[oid][1], 3)], "to": [xn, yn]}
         print(f"[place] BIN_RESCUE: {len(binb)} bin bricks checked, moved {RESCUE['moved']}, no spot for {RESCUE['stuck']}", flush=True)
-    # TEACHER_SEED=<int> (Nov 26, off): turns on the teacher's perturbations (teacher_noise.py); each draw is
+    # TEACHER_SEED=<int> (off): turns on the teacher's perturbations (teacher_noise.py); each draw is
     # keyed by (seed, task, brick, RETRY_IDX, kind), so a retry of one brick does not change the others.
     TNS = {"seed": os.environ.get("TEACHER_SEED", "").strip(), "retry": int(os.environ.get("RETRY_IDX", "0") or 0)}
 
     def tn_rng(pid_, kind_):
         return tn.rng_for(int(TNS["seed"]), task_path, pid_, TNS["retry"], kind_)
-    # BIN_NOISE_MM / BIN_NOISE_DEG (Nov 26, off; need TEACHER_SEED): move every loose bin brick by a small
+    # BIN_NOISE_MM / BIN_NOISE_DEG (off; need TEACHER_SEED): move every loose bin brick by a small
     # random offset and turn before play, so the picks are not the same every run. A brick moves only if its
     # footprint then keeps BIN_NOISE_MARGIN_MM from every other bin brick and stays in the bin area.
     bn_mm, bn_deg = float(os.environ.get("BIN_NOISE_MM", "0") or 0), float(os.environ.get("BIN_NOISE_DEG", "0") or 0)
@@ -283,7 +294,7 @@ async def main():
 
 
 
-    # PLATE_FIXED (Oct 31; DEFAULT ON since Oct 31; =0 turns it
+    # PLATE_FIXED (DEFAULT ON; =0 turns it
     # off): the
     # baseplate becomes a kinematic body at its locked pose, as in BrickSim's own
     # assemble_brick env (kinematic_enabled=True). Before: a dynamic plate,
@@ -318,7 +329,7 @@ async def main():
     # VIDEO=1: a third-person MP4 of this run (demo_record's recorder camera).
     # Every physics step goes through env.step(), so it is wrapped: every
     # VIDEO_EVERY_N steps one frame is captured SYNCHRONOUSLY -- no extra await,
-    # which was the only thing that changed a run (Aug 16, type1/Y).
+    # which was the only thing that changed a run (type1/Y).
     VID = {"w": None, "n": 0, "frames": 0, "path": None}
     if os.environ.get("VIDEO") == "1":
         sys.path.insert(0, run_dir)
@@ -326,7 +337,7 @@ async def main():
         rec_cam = PerspectiveRecorder(); rec_cam.setup()
         if os.environ.get("VIDEO_VIEW", "front") == "front":
             # a centred view straight in front of the robot, looking at the plate
-            # (Oct 30: the default spectator view sits at world x -0.4, off to one
+            # (the default spectator view sits at world x -0.4, off to one
             # side, so the two mirrored home poses looked different). Robot frame:
             # plate centre (0.42, 0, 0.55) = world (0, -0.18, 0.0).
             from isaacsim.core.utils.viewports import set_camera_view
@@ -334,7 +345,7 @@ async def main():
             set_camera_view(eye=np.array([0.0, 1.05, 0.95]), target=np.array([0.0, -0.30, 0.30]),
                             camera_prim_path=RECORDING_CAMERA)
         elif os.environ.get("VIDEO_VIEW") == "close" and SNAP:
-            # a close-up of a restored scene (Oct 31): aim at the middle of the
+            # a close-up of a restored scene: aim at the middle of the
             # placed parts VIDEO_CLOSE_PARTS (world frame, from the snapshot),
             # from VIDEO_CLOSE_OFF metres away
             from isaacsim.core.utils.viewports import set_camera_view
@@ -366,12 +377,12 @@ async def main():
                 VID["w"].write(bgr)
                 VID["frames"] += 1
         env.step = _step_rec
-    # RECORD_DEMO=1 (Nov 1, off): one episode per brick for imitation learning
+    # RECORD_DEMO=1 (off): one episode per brick for imitation learning
     # (demo_recorder.py). Every RECORD_EVERY_N physics steps (2 = 30 Hz at
     # 60 Hz physics) it stores the robot cameras (RECORD_CAMS, default all),
     # the measured and the commanded joints, the press force and the brick
     # pose (robot frame). Captured synchronously, like the video: no extra await.
-    # RECORD_MASKS=1 (Nov 7, off; needs RECORD_DEMO): per recorded step, two
+    # RECORD_MASKS=1 (off; needs RECORD_DEMO): per recorded step, two
     # masks per camera in RECORD_MASK_CAMS (default: the workspace camera), drawn
     # from known poses with a depth test (mask_projection.py): `target` = the
     # brick being placed, `seat` = its seat footprint + the support bricks. Stored
@@ -389,9 +400,9 @@ async def main():
             mask_cams = [c for c in os.environ.get("RECORD_MASK_CAMS", dflt).split(",") if c in env.cameras]
             print(f"[place] RECORD_MASKS on cameras {mask_cams}", flush=True)
         rec_keys = demo_cams + [f"{c}_mask_{k}" for c in mask_cams for k in ("target", "seat")]
-        # RECORD_CODEC=h264 (Nov 14, default mp4v as in rec1): H.264 at constant
+        # RECORD_CODEC=h264 (default mp4v as in rec1): H.264 at constant
         # quality RECORD_CRF (18) instead of MPEG-4 part 2.
-        # RECORD_FULL=1 (Nov 14, off): per recorded step also the joint velocities
+        # RECORD_FULL=1 (off): per recorded step also the joint velocities
         # `qd` and measured joint efforts `effort` (JOINT_NAMES order), and the
         # assembly force on the brick on EVERY step (`x_force_all`; `force` stays
         # press-only). Per episode: resolution and intrinsics of every camera.
@@ -484,7 +495,7 @@ async def main():
         env.step = _step_demo
         print(f"[place] RECORD_DEMO: cameras {demo_cams}, every {every_d} steps", flush=True)
 
-    # POLICY_CKPT=<checkpoint dir> (Nov 29, off): a trained policy (run/hpc/train_policy.py, ACT or Diffusion)
+    # POLICY_CKPT=<checkpoint dir> (off): a trained policy (run/hpc/train_policy.py, ACT or Diffusion)
     # drives Segment B: from the hand-over pose to first contact, the part it was trained on. The controller does
     # the pick, the carry, the hand-over pose and the press, as for the data. Needs the recording flags of the
     # data (RECORD_DEMO=1 RECORD_MASKS=1 with the workspace camera: the masks dim the workspace image) and the
@@ -558,7 +569,7 @@ async def main():
         if DEMO["rec"] is not None:
             DEMO["rec"].phase(name)
 
-    # PRESS_LOG=1 (Nov 7, log only): from the start of the descent to the release,
+    # PRESS_LOG=1 (log only): from the start of the descent to the release,
     # every PRESS_LOG_EVERY steps one row: press force, brick height over the
     # seat, the brick's motion IN THE HAND since the grasp (slide mm and turn deg,
     # tip frame), the jaw (command, driven and passive angle, both efforts) and
@@ -623,9 +634,9 @@ async def main():
         print(f"[place] RESTORE check after 30 steps: parts max {dmax:.3f} mm (part {dmax_id}), joints max {jmax:.4f} rad", flush=True)
     # The lift stays LIVE inside a brick: the pick was tuned on a sinking lift
     # (it closes while the hand sinks ~2.4 mm), and three attempts to pick with
-    # the lift held failed (Oct 1). LIFT_REANCHOR raises it back to home at the
+    # the lift held failed. LIFT_REANCHOR raises it back to home at the
     # start of every brick, so the drift cannot add up over a task.
-    # Default since Oct 1 (later): the lift is HELD (HOLD_EXCLUDE empty). With
+    # Default: the lift is HELD (HOLD_EXCLUDE empty). With
     # the old position press a held lift lost (4-6/28) because the sinking
     # lift was the press force; with the guarded press + grip servo it is the
     # best measured cell (type2/44 18/28). HOLD_EXCLUDE=Lift restores the
@@ -658,12 +669,12 @@ async def main():
     if CK:
         seats = {k: q for k, q in seats.items() if k not in CK["start_parts"]}
     parts = sorted(seats, key=lambda k: (seats[k]["layer"], k))
-    if os.environ.get("ORDER", "gripper") == "gripper":      # default since Oct 1
+    if os.environ.get("ORDER", "gripper") == "gripper":      # default
         # within a layer, place a brick while its finger zones are still empty
         import build_order as bo
         tsize = {p["id"]: (p["payload"]["L"], p["payload"]["W"]) for p in env.topology["parts"]}
         parts = bo.gripper_order({k: seats[k] for k in parts}, tsize)
-        # ORDER_FREE=1 (Nov 15, off): also avoid placing a brick between two end
+        # ORDER_FREE=1 (off): also avoid placing a brick between two end
         # neighbours (bricks have no clearance; build_order.free_space_order)
         if os.environ.get("ORDER_FREE", "0") == "1":
             base_o = parts
@@ -687,14 +698,14 @@ async def main():
     print(f"[place] {task_path}: {len(parts)} layer-0 bricks", flush=True)
 
     # The plate box is measured ONCE, on the clean plate, then moved only by
-    # the plate prim's own displacement (knocks). Oct 1, type2/143: after a
+    # the plate prim's own displacement (knocks). On type2/143: after a
     # brick joined the plate's assembly, the measured extent became a
     # 0.10 x 0.26 x 0.25 m box inside the robot, and every plan after it was
     # "start IN COLLISION" (25 refusals, 27 hard resets).
     plate_path0 = env.pre_placed_parts[min(env.pre_placed_parts)]
     PB = {"mn": None, "mx": None, "T0": None}
 
-    # Oct 1 (later): the box and every seat now follow the plate's FULL motion
+    # The box and every seat now follow the plate's FULL motion
     # (position and rotation, plate_frame.py), not its translation only.
     def plate_now():
         T = env.get_prim_robot_T(plate_path0)
@@ -772,7 +783,7 @@ async def main():
         others = [plate_p] + [part_path(k) for k in placed]
         return any(are_parts_connected(pth, o) for o in others)
 
-    # SNAPSHOT=1 (Oct 30): the full state at the START of every brick, so brick
+    # SNAPSHOT=1: the full state at the START of every brick, so brick
     # k can be restarted from the exact scene after brick k-1 (robomimic /
     # Isaac Lab practice: save the sim state, reset_to it). Stored as
     # <out>/snapshots/before_part<k>.json.
@@ -823,7 +834,7 @@ async def main():
         path = env.to_place_placed[pid]
         T_b = env.get_prim_robot_T(path)
         x, y, z = (float(v) for v in T_b[:3, 3])
-        # the brick's MEASURED yaw (Oct 1: in one shared scene, earlier bricks
+        # the brick's MEASURED yaw (in one shared scene, earlier bricks
         # knock their neighbours; rounding to 90 deg aimed the jaws at a turned
         # brick). PICK_YAW=round90 keeps the old rule.
         if os.environ.get("PICK_YAW", "measured") == "round90":
@@ -831,7 +842,7 @@ async def main():
         else:
             # an undisturbed brick (within 3 deg of the grid) keeps the exact
             # grid yaw: the anchor IK is seeded from the yaw, and 359.99 vs 0
-            # gave a different solution that failed its lift (Oct 1, type2/18)
+            # gave a different solution that failed its lift (type2/18)
             yaw = spg.yaw_of(T_b) % 360.0
             y90 = round(yaw / 90.0) * 90.0
             if abs(yaw - y90) <= 3.0:
@@ -852,7 +863,7 @@ async def main():
         if pid in RESCUE["moved"]:
             rec["bin_rescue"] = RESCUE["moved"][pid]
         hang = None                               # HANG_PUSHUP plan of this brick (below)
-        # SUPPORT_CHECK=1 (Nov 14, off): do not attempt a brick that nothing holds
+        # SUPPORT_CHECK=1 (off): do not attempt a brick that nothing holds
         # from below. "hanging": no brick of the task lies under it (it hangs under
         # a later brick; a press from above cannot place it). "support not placed":
         # the bricks that should hold it failed. Before: the press went 6 mm into
@@ -899,7 +910,7 @@ async def main():
             rec["plate_shift_mm"] = round(1000 * float(np.linalg.norm(Dp[:3, 3])), 2)
             rec["plate_turn_deg"] = round(math.degrees(np.linalg.norm(cs.rot_log(Dp[:3, :3]))), 3)
             if np.linalg.norm(Dp[:3, 3]) > 0.05 or rec["plate_turn_deg"] > 5.0:
-                # not a knock: the physics blew up (Oct 1, type2/143 part 12: a
+                # not a knock: the physics blew up (type2/143 part 12: a
                 # 6 mm position press into a finger jam threw the plate away and
                 # every later brick failed on a plate 500 m to 171 km off)
                 rec.update(ok=False, stage="scene_broken", reason=f"plate moved {rec['plate_shift_mm']:.0f} mm")
@@ -921,12 +932,12 @@ async def main():
                     DEMO["rec"].ep["meta"]["support_parts"] = sids
             seat_xyz = T_seat_w[:3, 3].copy()
             seat_yaw = pf.yaw_deg(T_seat_w)
-            # GRASP_DZ_UPPER (Oct 30): pinch an upper-layer brick higher, so the
+            # GRASP_DZ_UPPER: pinch an upper-layer brick higher, so the
             # finger pads (which reach ~1 mm above the brick's bottom) stay above
             # the 1.8 mm studs of a WIDER support brick below (type2/17 part 12:
             # a 1-wide brick on 2-wide supports stopped 1.7 mm high, pads on studs)
             gdz = spg.GRASP_DZ + (float(os.environ.get("GRASP_DZ_UPPER", "0")) if st["layer"] >= 1 else 0.0)
-            # FINGER_LOWER_DZ (Oct 31; DEFAULT 0.003 since Oct 31, with the fixed
+            # FINGER_LOWER_DZ (DEFAULT 0.003, with the fixed
             # plate: type2/18 part 3 needs it; =0 turns it off): pinch higher by this much ONLY when a
             # placed brick one layer below has a stud in a finger zone (E0: the
             # pad pushed type2/17 part 1 with 3.5 N; 3 mm higher, no contact
@@ -935,13 +946,13 @@ async def main():
                 import build_order as bo
                 rec["finger_zone_lower"] = bo.lower_zone(
                     st, size[pid], [allb[j] for j in placed if j in allb], size)
-                # FINGER_LOWER_MIN_L (studs, Nov 1; 0 = every brick): only bricks
+                # FINGER_LOWER_MIN_L (studs; 0 = every brick): only bricks
                 # this long get the higher pinch (2-stud bricks slipped with it)
                 if bo.raise_pinch(size[pid], rec["finger_zone_lower"],
                                   int(os.environ.get("FINGER_LOWER_MIN_L", "3"))):
                     gdz += float(os.environ.get("FINGER_LOWER_DZ", "0.003"))
             rec["grasp_dz_mm"] = round(1000 * gdz, 2)
-            # ---- ARM CHOICE by feasibility (ARM_CHOICE=feasible; Oct 30). Outside
+            # ---- ARM CHOICE by feasibility (ARM_CHOICE=feasible). Outside
             # the shared zone only one arm reaches (left y >= -0.20, right
             # y <= +0.20). Inside it, the y sign was the only rule; now both arms
             # are checked offline: a pick anchor (either jaw yaw) AND a place
@@ -976,7 +987,7 @@ async def main():
             extra_fixed, u_g = None, 0.0
             if OVER_SUPPORT:
                 below = [allb[k] for k in allb if allb[k]["layer"] == st["layer"] - 1]
-                # GRASP_OVER_SUPPORT_GAP (m, Oct 31): shift only a brick whose centre
+                # GRASP_OVER_SUPPORT_GAP (m): shift only a brick whose centre
                 # is more than this outside its supported studs (0 = every brick)
                 d_s = ps.support_offset(st, *size[pid], below, size,
                                         min_gap=float(os.environ.get("GRASP_OVER_SUPPORT_GAP", "0.008")))
@@ -995,7 +1006,7 @@ async def main():
                 a_b = math.radians(yaw)
                 x, y = x + math.cos(a_b) * u_g, y + math.sin(a_b) * u_g
                 rec["grasp_offset_mm"] = round(1000 * u_g, 1)
-            # GRASP_NOISE_MM / GRASP_NOISE_DEG (Nov 26, off; need TEACHER_SEED): pinch a single brick off its
+            # GRASP_NOISE_MM / GRASP_NOISE_DEG (off; need TEACHER_SEED): pinch a single brick off its
             # planned point along the gripped face (its length; the jaws close across the width) and turn the jaw
             # yaw, so the brick sits differently in the hand each time. The teacher still aims with the MEASURED
             # brick in the hand; the policy's target vector uses the commanded grasp without this noise
@@ -1018,7 +1029,7 @@ async def main():
             # TURN_GRIP=1: a short brick (<= 5 studs, jaws open 43 mm) whose
             # finger zones hold a placed neighbour, while the zones beyond its
             # short ends are empty, is gripped across its LENGTH (yaw + 90).
-            # Offline (Oct 1): 9 of 591 type2 bricks qualify.
+            # Offline: 9 of 591 type2 bricks qualify.
             yaws = (float(yaw), float((yaw + 180) % 360))
             for yw in yaws:
                 c = br.chain(ee, 0.20, x, y, yw, 32)
@@ -1027,7 +1038,7 @@ async def main():
                     cands.append((min(qa[6] - arm.lo[6], arm.hi[6] - qa[6]) / (arm.hi[6] - arm.lo[6]), yw, c))
             flip_used = None
             if not cands and os.environ.get("FLIP_FALLBACK", "1") == "1":
-                # TORSO-FLIP FALLBACK (Oct 2): solve the pick with the torso pitch
+                # TORSO-FLIP FALLBACK: solve the pick with the torso pitch
                 # free, take the solution whose pitch is nearest home, tilt there,
                 # pick, and tilt back before the carry (the place anchors assume home)
                 br.P["FLIP_FREE"] = True
@@ -1046,7 +1057,7 @@ async def main():
                 rec.update(ok=False, stage="pick_anchor", reason="no anchor (torso still or tilted)"); raise StopIteration
             _, yw, c = max(cands, key=lambda t: t[0])
             rec["jaw_yaw_used"] = round(float(yw), 1)
-            # PICK_YAW_ALT=<parts> (test switch, Oct 30): for these parts take the
+            # PICK_YAW_ALT=<parts> (test switch): for these parts take the
             # OTHER jaw yaw (the one with the smaller wrist margin), when it exists
             if str(pid) in os.environ.get("PICK_YAW_ALT", "").split(",") and len(cands) > 1:
                 _, yw, c = min(cands, key=lambda t: t[0])
@@ -1103,15 +1114,15 @@ async def main():
                             "grip_q": round(float(qg1[JOINT_NAMES.index(GRIP[ee])]), 4),
                             "brick_dz_in_hold_mm": round(1000 * float(T_b1[2, 3] - T_b[2, 3]), 2)}
             gi_c = JOINT_NAMES.index(GRIP[ee])
-            carry_grip = os.environ.get("CARRY_GRIP", "squeeze_fast")   # default since Oct 24 (g10: 42 vs 36 bricks)
+            carry_grip = os.environ.get("CARRY_GRIP", "squeeze_fast")   # default (g10: 42 vs 36 bricks)
             if carry_grip in ("squeeze", "squeeze_descent", "squeeze_fast", "firm"):
                 # hold the jaws a little INSIDE the grasp angle: the drive then
                 # saturates at its force limit (stiffness 100 x 0.003 rad = 0.3 >
                 # 0.1), so the brick is squeezed, but if it shifts the jaws close
-                # only 0.003 rad more (not the old fully-shut ratchet, fact 10)
-                # CARRY_SQUEEZE_RAD (Nov 20, default 0.003 = unchanged): 41 of 47 bricks
+                # only 0.003 rad more (not a fully-shut ratchet that keeps closing)
+                # CARRY_SQUEEZE_RAD (default 0.003 = unchanged): 41 of 47 bricks
                 # lost in the carry had no squeeze: the jaw closed by the 0.003 rad margin
-                # and reached its command (failure_geometry.md sec. 2). 0.02 keeps the
+                # and reached its command. 0.02 keeps the
                 # drive at its cap (K 100 x 0.02 = 2 >> cap) through 0.019 rad of closing.
                 q_g = float(spg.read_q(env)[gi_c])
                 sq_m = float(os.environ.get("CARRY_SQUEEZE_RAD", "0.003"))
@@ -1119,24 +1130,24 @@ async def main():
                     # a raised cap (0.3 / 0.6) was never reached with the 0.003 margin
                     # (effort ~0.05); with 0.02 it is, and M sq20b's group top (2x2,
                     # cap 0.6) was squeezed out of the jaws: keep the old margin here
-                    # FINAL_SQUEEZE_RAD (Nov 21, default 0.003): 11 top11, the 5-brick top
+                    # FINAL_SQUEEZE_RAD (default 0.003): 11 top11, the 5-brick top
                     # group: the jaw closed the 0.003 margin, effort fell to 0.0003 and the
                     # group dropped in the carry; 0.01 keeps the drive at the cap (K 100 x
                     # 0.01 = 1.0 > 0.6) through 0.009 rad of closing
                     sq_m = float(os.environ.get("FINAL_SQUEEZE_RAD", "0.003"))
                 qc = spg.base_cmd(env, ee); qc[gi_c] = max(q_g - sq_m, 0.0)
-                # GRIP_MEMBER_SQUEEZE_MM=<mm> (Nov 23, off): a member grip clamps the member's measured LENGTH
+                # GRIP_MEMBER_SQUEEZE_MM=<mm> (off): a member grip clamps the member's measured LENGTH
                 # (PAD_LOG gm6f/gm6h); the jaws stop early at the grasp, so "grasp angle - margin" ends
                 # +-0.1 mm around that length by chance (68 G21: 31.98 mm held, 32.07 mm dropped; 0.03 rad
                 # twisted G15). Squeeze to the absolute gap length - mm instead, never wider than the grasp
                 gms_ = os.environ.get("GRIP_MEMBER_SQUEEZE_MM")
                 if gms_ and ":" in gms_:
-                    # per group "T:mm[,T:mm]" (Nov 23): 68 gm6n - G21's jaws reached the 1.0 mm target
+                    # per group "T:mm[,T:mm]": 68 gm6n - G21's jaws reached the 1.0 mm target
                     # during the descent and its squeeze vanished; G15 keeps its squeeze at 1.0 mm
                     gms_ = {int(a_): b_ for a_, b_ in (x_.split(":") for x_ in gms_.split(",") if ":" in x_)}.get(pid)
                 if carry_grip == "firm":
                     set_grip_max(ee, float(os.environ.get("CARRY_GRIP_MAX", "0.3")))
-                # ONTO_GRIP_MAX_MAP="p:cap[,p:cap]" (Nov 23, off): a raised jaw force limit for the bin press
+                # ONTO_GRIP_MAX_MAP="p:cap[,p:cap]" (off): a raised jaw force limit for the bin press
                 # of p (reset to the stock 0.1 at the next step, as grip_hi). 68 gm6j: 16 (end grip, one stud
                 # on 10) reached 0.96 N with the jaw effort at 0.05 (stock limit 0.1) and slid 14.9 mm
                 # (gm6k: raised from the grasp on, 16 was squeezed OUT of the jaws during the carry - jaws
@@ -1153,7 +1164,7 @@ async def main():
             rec["grasp"]["brick_rise_mm"] = round(1000 * float(T_bh[2, 3] - T_b[2, 3]), 1)
             rec["grasp"]["lift_at_top"] = round(float(spg.read_q(env)[0]), 4)
             off = np.linalg.inv(T_tip) @ T_bh                 # the brick in the hand, measured
-            # LIFT_ACCEPT_MM (Oct 30): a lift that stops on the joint-margin
+            # LIFT_ACCEPT_MM: a lift that stops on the joint-margin
             # RULE (not a limit) after the brick has risen this far is a finished
             # lift; cuRobo plans the carry from there (collision-checked). type2/18
             # part 4 rose 147.8 of 150 mm, then failed. 0 = off (the 140 mm rule).
@@ -1173,7 +1184,7 @@ async def main():
                 rec["flip_back_brick_in_hand_mm"] = round(1000 * float(np.linalg.norm(off[:3, 3])), 2)
             # ---- the tool pose at the seat, keeping the brick's pose in the hand
             T_seat = T_seat_w.copy()
-            # SEAT_CLEAR_END_MM / SEAT_CLEAR_SIDE_MM (Nov 14, off): aim the brick this
+            # SEAT_CLEAR_END_MM / SEAT_CLEAR_SIDE_MM (off): aim the brick this
             # far AWAY from a placed same-layer brick that touches one end / one side.
             # Bricks have no clearance; rec2: with an end neighbour 27 of 57 bricks
             # landed on it and turned in the jaws, without a neighbour 5 of 76. The
@@ -1193,7 +1204,7 @@ async def main():
                 ang = math.degrees(np.linalg.norm(cs.rot_log(Tt[:3, :3] @ T_tip[:3, :3].T)))
                 variants.append((ang, Tt))
             variants.sort(key=lambda t: t[0])
-            # CARRY_FLIP_RETRY=1 (Oct 30): if every carry to the best variant is
+            # CARRY_FLIP_RETRY=1: if every carry to the best variant is
             # refused, try the brick's other 180-deg seat orientation (a symmetric
             # brick covers the same cells; type2/17 part 8 was refused at y 0.426)
             if os.environ.get("CARRY_FLIP_RETRY", "0") != "1":
@@ -1209,11 +1220,11 @@ async def main():
                         [0.0, 0.0, float(os.environ.get("HANG_DZ_MM", "3.0")) / 1000.0])
                 # the carry-end height: the HIGHEST candidate whose straight descent
                 # to the seat passes every servo rule, checked kinematically first
-                # (Oct 1: a fixed 150 mm end failed 5 descents on "jump"/"margin")
+                # (a fixed 150 mm end failed 5 descents on "jump"/"margin")
                 # every candidate whose straight descent to the seat passes every
-                # servo rule offline, highest first (Oct 1: a fixed 150 mm end failed
+                # servo rule offline, highest first (a fixed 150 mm end failed
                 # 5 descents on "jump"/"margin"); the carry then takes the first one
-                # cuRobo can plan (Oct 1: 2 carries to a free 150 mm end were refused)
+                # cuRobo can plan (2 carries to a free 150 mm end were refused)
                 good, tried = [], []
                 for h in CARRY_HEIGHTS:
                     T_pre = T_tip_seat.copy(); T_pre[2, 3] += h
@@ -1254,7 +1265,7 @@ async def main():
                     break
             rec["carry_refused_at"] = refused
             if not path6 and good and os.environ.get("OTHER_HOME_ON_REFUSAL", "0") == "1"                     and rec.get("other_arm_from_home_rad", 0.0) > 0.05:
-                # OTHER_HOME_ON_REFUSAL=1 (Nov 17, off): every carry refused while the
+                # OTHER_HOME_ON_REFUSAL=1 (off): every carry refused while the
                 # other arm is parked away from home (DIRECT_NEXT): send it home, plan
                 # again (type2/12 part 5: goal IN COLLISION with the arm 0.86 rad out)
                 ok_o, why_o = await spg.movej(env, cli, other, home[oidx], world_now(pid), f"ohome_{pid}")
@@ -1323,7 +1334,7 @@ async def main():
                 (np.linalg.inv(r.FK(spg.read_q(env), [ee])[ee]) @ held)[:3, 3] - off[:3, 3])), 2)
             if rec["brick_slip_in_carry_mm"] > 5.0:
                 # the brick left the hand in the carry: do not descend and press
-                # an empty hand (Oct 1, type2/143 part 3: that pushed the plate
+                # an empty hand (type2/143 part 3: that pushed the plate
                 # 26.7 mm). 0-5 bricks per task run are lost this way.
                 rec.update(ok=False, stage="6_lost_in_carry", reason=f"brick {rec['brick_slip_in_carry_mm']:.0f} mm from the hand")
                 raise StopIteration
@@ -1380,11 +1391,11 @@ async def main():
             # grip servo takes over at the press); "squeeze" relaxes it here,
             # and the brick then shifted in the jaws (type2/17: layer-0 bricks
             # touched down 5-7 mm high)
-            # DESCENT GUARD (Oct 2): stop the line when the plate or a placed
-            # brick moves more than DESCENT_GUARD_MM. Every scene blow-up of Oct 1
+            # DESCENT GUARD: stop the line when the plate or a placed
+            # brick moves more than DESCENT_GUARD_MM. Every scene blow-up
             # followed a descent that had already pushed the structure 2-28 mm.
             d_guard = float(os.environ.get("DESCENT_GUARD_MM", "5.0"))   # 1.5 fired on normal finger nudges (1.6-4.2 mm)
-            # DESCENT_GUARD_NB_MM (Oct 30): a larger limit ONLY for a brick whose
+            # DESCENT_GUARD_NB_MM: a larger limit ONLY for a brick whose
             # finger zone holds a placed same-layer neighbour -- there the finger
             # must nudge it (type2/2 part 4 snapped after a 6.5 mm nudge; blocked
             # at 5). Other bricks keep the 5 mm limit (blow-ups began at 6.9 mm+).
@@ -1398,7 +1409,7 @@ async def main():
             m_desc0 = moved_now()
             guard = (lambda: "structure moved %.1f mm" % (moved_now() - m_desc0)
                      if moved_now() - m_desc0 > d_guard else "") if d_guard > 0 else None
-            # RELEASE HIGH + TAMP (Oct 24): when a placed brick of the same layer
+            # RELEASE HIGH + TAMP: when a placed brick of the same layer
             # sits in a finger zone, the pad (it reaches ~1.4 mm above the brick
             # bottom) cannot get beside the brick at the seat: every descent
             # contact on type2/143 and type2/44 was exactly this. Stop with the
@@ -1406,14 +1417,14 @@ async def main():
             # it down from the top.
             import build_order as bo
             nb_same = [allb[j] for j in placed if allb[j]["layer"] == st["layer"]]
-            # OFF by default (Oct 24, runs g11: 1 of 13 tamps snapped; type2/44
+            # OFF by default (runs g11: 1 of 13 tamps snapped; type2/44
             # 16 -> 9): the opened finger stays jammed and holds the brick high,
             # or it drops tilted and the top press tips it further
             tamp = (os.environ.get("TAMP", "0") == "1"
                     and any(bo.in_finger_zone(st, size[pid], q, size[q["part"]]) for q in nb_same))
             h_end = float(os.environ.get("TAMP_H", "0.009")) if tamp else 0.0
             rec["tamp"] = bool(tamp)
-            # two-speed descent (Oct 20): fast to SLOW_ZONE above the seat, then
+            # two-speed descent: fast to SLOW_ZONE above the seat, then
             # slow, so the every-step guard sees a contact at a few mm, not 12
             slow_zone = float(os.environ.get("SLOW_ZONE_M", "0.015"))
             def bvs(tag):
@@ -1422,7 +1433,7 @@ async def main():
                 pass
             bvs("descent_start")
             ok, why, st7 = True, "", {"dev_mm": 0.0}
-            # HANDOVER_NOISE_MM (Nov 26, off; needs TEACHER_SEED): the descent stops at a handover pose
+            # HANDOVER_NOISE_MM (off; needs TEACHER_SEED): the descent stops at a handover pose
             # HANDOVER_H_MM (40) above the end of the descent, offset sideways by a random +-N mm (x and y,
             # robot frame); Segment B starts there (meta seg_b_rows[0]). The teacher then corrects XY AT THAT
             # HEIGHT and only then descends vertically, so the fingers never move sideways near the neighbours.
@@ -1463,7 +1474,7 @@ async def main():
                 ok, why, st7d = await spg.movel(env, arm, cs, T_tip_seat[:3, 3] + np.array([0, 0, slow_zone + h_end]), R_place,
                                                 keep_grip=carry_grip in ("squeeze_descent", "squeeze_fast"), guard=guard)
                 st7 = {"dev_mm": max(st7["dev_mm"], st7d["dev_mm"])}
-            # RELAX_ZONE_M (Oct 30): with squeeze_fast, keep the squeeze down to
+            # RELAX_ZONE_M: with squeeze_fast, keep the squeeze down to
             # this height above the end of the descent, then relax. 0.015 (= the
             # slow zone) was the rule; type2/18 part 3 (the overhang) slid 8.2 mm
             # and tilted 51 deg in the relaxed last 15 mm.
@@ -1558,7 +1569,7 @@ async def main():
                 rec["hang_push"] = hinfo
                 print(f"[place] HANG_PUSHUP part {pid}: {hinfo}", flush=True)
                 T_tip_seat = T_hang_tip                     # the release and retreat start at the seat
-            # BLOCK_RETRY=N (Nov 7, off): a BLOCKED LANDING. PRESS_LOG showed most
+            # BLOCK_RETRY=N (off): a BLOCKED LANDING. PRESS_LOG showed most
             # type2/17 failures stop 4.6-10 mm above the seat (on a neighbour's
             # edge or on top of a brick) with ~0 N on their studs; the hand goes
             # on down and the brick slides up in the slack jaws. At the end of the
@@ -1622,13 +1633,13 @@ async def main():
                 # back up the clear line to the carry end, then carry the brick
                 # back to its pick anchor and put it down where it came from
                 rec.update(ok=False, stage="7_descend_contact", reason=why)
-                # which body tripped the guard (Nov 21, log only; 68 fm15: 11.7 mm with every placed
+                # which body tripped the guard (log only; 68 fm15: 11.7 mm with every placed
                 # brick still correct afterwards - a brick, or the plate itself?)
                 rec["guard_moved_which"] = moved_which()
                 rec["guard_plate_moved_mm"] = round(1000 * float(np.linalg.norm(
                     env.get_prim_robot_T(plate_path0)[:3, 3] - T_plate_d0[:3, 3])), 2)
                 if os.environ.get("DESCENT_RECOVERY", "release") == "release":
-                    # RELEASE IN PLACE (Oct 20): backing up with the brick still
+                    # RELEASE IN PLACE: backing up with the brick still
                     # gripped dragged a wedged brick and the structure (type2/44
                     # 101 mm, type2/143 6 mm), and both scenes broke soon after.
                     # Open just past the brick, rise empty (watched), open fully.
@@ -1646,7 +1657,7 @@ async def main():
                     raise StopIteration
                 # back up, watched: if backing up drags the structure (the brick
                 # is caught on a neighbour), let the brick go and back up empty
-                # (Oct 2, type2/143 part 16: the recovery moved the plate 54 mm)
+                # (type2/143 part 16: the recovery moved the plate 54 mm)
                 m_b0 = moved_now()
                 okb, whyb, _ = await spg.movel(env, arm, cs, T_tip_seat[:3, 3] + np.array([0, 0, used_h]), R_place,
                                                keep_grip=True,
@@ -1705,7 +1716,7 @@ async def main():
                 return out
             rec["press_trace"] = [dict(depth_mm=0.0, **press_state())]
             if DEMO["rec"] is not None and DEMO["rec"].ep is not None:
-                # first contact = the end of the descent, the start of the press: Segment B ends here (Nov 26)
+                # first contact = the end of the descent, the start of the press: Segment B ends here
                 DEMO["rec"].ep["meta"]["contact_row"] = len(DEMO["rec"].ep["rows"])
                 if DEMO["rec"].ep["meta"].get("seg_b_rows"):
                     DEMO["rec"].ep["meta"]["seg_b_rows"][1] = len(DEMO["rec"].ep["rows"])
@@ -1719,8 +1730,8 @@ async def main():
             grip_set = {"now": None}
 
             def set_grip_force(v):
-                # the gripper drive's maxForce at runtime (the old oracle's
-                # _set_grip_force); only the press stroke is firmed
+                # the gripper drive's maxForce at runtime; only the press
+                # stroke is firmed
                 if grip_set["now"] is not None and abs(grip_set["now"] - v) < 1e-6:
                     return
                 from isaacsim.core.utils.stage import get_current_stage
@@ -1749,7 +1760,7 @@ async def main():
                 corr = []
                 R_cmd, R_fix, tilt_fixes, ttrace = R_place.copy(), None, [], []
                 seat_stop, z_hold = float(os.environ.get("PRESS_SEAT_STOP_MM", "0")), None
-                # PRESS_F_TARGET_MAP="p:N[,p:N]" (Nov 23, off): a lower force target for brick p's
+                # PRESS_F_TARGET_MAP="p:N[,p:N]" (off): a lower force target for brick p's
                 # friction press, which ends once the force has held it for 20 steps; the brick is
                 # left level and unsnapped for TOP_PRESS (closed jaws on its top). 68 part 16 in the
                 # bin (one stud on 10, half over air): the full press slid and tipped it at 0.46-0.96 N
@@ -1760,7 +1771,7 @@ async def main():
                     fmax = max(fmax, F)
                     if state == "press" and PRESS_MODE == "guarded_steps":
                         # quick 0.5 mm steps at 10 mm/s with a dwell, as the old
-                        # press (Oct 1: a slow 2 mm/s push let the tower under
+                        # press (a slow 2 mm/s push let the tower under
                         # type2/143 part 9 give way at 0.91 N; one quick step
                         # snapped it) -- but no deeper step above F_CAP, and stop
                         # when the placed bricks are pushed (jam guard)
@@ -1780,7 +1791,7 @@ async def main():
                                 state = "lift"
                             steady = -10 ** 6 if n <= pcl.ALIGN_TOL else 0
                     elif state == "press":
-                        # PRESS_DEPTH_MAP="p:mm[,p:mm]" (Nov 24, off): this brick's press goes at most this deep
+                        # PRESS_DEPTH_MAP="p:mm[,p:mm]" (off): this brick's press goes at most this deep
                         # (default PRESS_MAX, 6 mm). 68 p16n: G19's landing reads F ~0 (max 0.015 N), so the press
                         # ran its full 6 mm blind and took 12's shove from 3.5 mm (descent) to 9.9 mm
                         pdm_ = {int(a_): float(b_) for a_, b_ in (x_.split(":") for x_ in os.environ.get("PRESS_DEPTH_MAP", "").split(",") if ":" in x_)}
@@ -1788,7 +1799,7 @@ async def main():
                                                     z_max=min(PRESS_MAX, pdm_[pid] / 1000.0) if pid in pdm_ else PRESS_MAX)
                         if seat_stop > 0 and z_hold is None and float(
                                 (np.linalg.inv(T_seat_true) @ env.get_prim_robot_T(path))[2, 3]) < -seat_stop / 1000.0:
-                            # PRESS_SEAT_STOP_MM (Nov 20, off): no deeper once the brick is this
+                            # PRESS_SEAT_STOP_MM (off): no deeper once the brick is this
                             # far BELOW its seat; hold the force there. 137 group 12, 2nd bin
                             # press: abs2 snapped at -0.18 mm (1.05 N); since abs4d the hand
                             # went on to -3.4 mm, the stack under it tilted 8 deg, no snap
@@ -1839,10 +1850,10 @@ async def main():
                                           depth_max_mm=round(1000 * zmax, 2), state=state, jam=jam,
                                           tilt_fixes=tilt_fixes, tilt_trace=ttrace[:80] + ttrace[-10:],
                                           seat_hold_mm=None if z_hold is None else round(1000 * z_hold, 2))
-                    # BLIND-PRESS GUARD (Oct 2): the force reading sees only this
+                    # BLIND-PRESS GUARD: the force reading sees only this
                     # brick's stud-hole pairs. When the hand or brick pushes
                     # something else, F stays low while the structure is shoved
-                    # (Oct 1: 30-120 mm at 0.7-0.9 N, then the scene blew up).
+                    # (30-120 mm at 0.7-0.9 N, then the scene blew up).
                     if k % 6 == 5 and blind_mm > 0 and F < 0.5 and moved_now() - m0 > blind_mm:
                         return False, dict(steps=k + 1, align_mm=corr, fmax=round(fmax, 2),
                                            depth_max_mm=round(1000 * zmax, 2), state="blind_stop", jam=jam,
@@ -1898,12 +1909,12 @@ async def main():
             demo_phase("release")
             # ---- 8, 9, 10
             # open, and WAIT until the fingers are measured open before rising
-            # (Oct 1: part 7 of type2/44 rose with the hand after a fixed 30 steps)
+            # (part 7 of type2/44 rose with the hand after a fixed 30 steps)
             gi = JOINT_NAMES.index(GRIP[ee])
-            if os.environ.get("RELEASE", "micro") == "micro":     # default since Oct 1 evening
+            if os.environ.get("RELEASE", "micro") == "micro":     # default
                 # MICRO-RELEASE and peel: the jaws are hinged, so a full open
                 # swings the pads outward into the neighbours and wedges them
-                # (Oct 1: next to placed bricks the jaws stayed at 0.03-0.13 of
+                # (next to placed bricks the jaws stayed at 0.03-0.13 of
                 # 0.2). Open just past the brick, rise with a snag watch, open
                 # fully only when clear of the structure.
                 q_rel = float(rec["grasp"]["grip_q"]) + 0.002
@@ -1939,7 +1950,7 @@ async def main():
             still = connected_any(path)
             rec.update(connected_after_release=bool(still), ok=bool(snapped and still),
                        stage="done", reason="" if (snapped and still) else ("not snapped" if not snapped else "lost after release"))
-            # PLACE_TILT_MAX_DEG=N (Nov 26, off): a single brick that snapped but ends its press tilted more
+            # PLACE_TILT_MAX_DEG=N (off): a single brick that snapped but ends its press tilted more
             # than N deg from vertical is a failure (145 b1: brick 22 accepted at 7.9 deg, brick 23 on it failed;
             # b1 audit: 5 of 201 accepted bricks over 5 deg, 3 of them just before the failing brick)
             tmax_ = float(os.environ.get("PLACE_TILT_MAX_DEG", "0"))
@@ -1950,7 +1961,7 @@ async def main():
                 if rej_:
                     rec.update(ok=False, reason=f"placed tilted {t_end_:.1f} deg (> {tmax_:g})")
                     print(f"[place] PLACE_TILT_MAX_DEG part {pid}: rejected, tilt {t_end_:.1f} deg", flush=True)
-            # DIRECT_NEXT=1 (Oct 30): if the NEXT brick uses the same arm, skip the
+            # DIRECT_NEXT=1: if the NEXT brick uses the same arm, skip the
             # home trip; the next pick plans straight from this retreat pose (the
             # industrial cycle: stop only at pick and place). If the other arm is
             # next, this arm parks at home to clear the shared space over the plate.
@@ -1963,7 +1974,7 @@ async def main():
                 CYCLE["direct"] = True
             else:
                 await spg.go_home(env, cli, cs, arm, ee, home, world_now(-1), f"home_{pid}", rec)
-            # where the plate is after the return home (Oct 24: two scenes
+            # where the plate is after the return home (two scenes
             # broke between bricks, unattributed)
             rec["plate_shift_after_home_mm"] = round(1000 * float(np.linalg.norm(
                 pf.plate_motion(plate_now(), PB["T0"])[:3, 3])), 2)
@@ -1984,7 +1995,7 @@ async def main():
                 if rec.get("stage") in ("6_carry", "6_preplace") or rec.get("put_back_needed"):
                     # the arm still holds the brick above its pick spot: put it
                     # back down before opening, not drop it 150 mm onto the bin
-                    # (Oct 1: drops disturbed the bricks around them)
+                    # (drops disturbed the bricks around them)
                     armp = cs.ArmModel(r, ee, ARM[ee])
                     okd, _, _ = await spg.movel(env, armp, cs, np.array([x, y, zg + 0.002]), R_pick, keep_grip=True)
                     rec["put_back"] = bool(okd)
@@ -2008,14 +2019,14 @@ async def main():
         if SCENE["broken"]:
             print("[place] scene broken: stopping the task run", flush=True)
             break
-        # STOP_ON_FAIL=1 (Nov 20, off): stop at the first failed brick; the bricks
+        # STOP_ON_FAIL=1 (off): stop at the first failed brick; the bricks
         # after it would only build on a wrong scene. retry_task.sh restores
         # snapshots/before_part<k>.json and works on brick k alone.
         if os.environ.get("STOP_ON_FAIL", "0") == "1" and not rec.get("ok"):
             print(f"[place] STOP_ON_FAIL: part {pid} failed, stopping the task run", flush=True)
             break
 
-    # SNAPSHOT_AFTER=1 (Nov 8, off; for retry_task.sh): a restore run of the next
+    # SNAPSHOT_AFTER=1 (off; for retry_task.sh): a restore run of the next
     # bricks of a snapshot's order (e.g. ONLY=k) saves the scene after them as
     # snapshots/after.json, in the snapshot format, pointing at the brick that
     # follows in the ORIGINAL order, so the task can be continued from there.
@@ -2030,7 +2041,7 @@ async def main():
             print(f"[place] SNAPSHOT_AFTER skipped: parts {parts} are not the snapshot order "
                   f"{order[i0:i0 + len(parts)]}", flush=True)
 
-    # THE COMPETITION CHECK (Oct 30). A brick's own `ok` only says it connected
+    # THE COMPETITION CHECK. A brick's own `ok` only says it connected
     # to something. The competition counts a brick only if it covers exactly
     # the goal's cells (type, colour) and is joined to the plate's structure:
     # eval/achieved.py rebuilds the structure from the final poses in the plate

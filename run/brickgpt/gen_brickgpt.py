@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate showcase structures with BrickGPT under our robot's rules (Nov 28, 2026). OFFLINE, no simulator.
+"""Generate showcase structures with BrickGPT under our robot's rules. OFFLINE, no simulator.
 
     <BrickGPT venv python> run/brickgpt/gen_brickgpt.py prompts.txt out.jsonl [--seeds 8] [--max-bricks 45]
 
@@ -14,7 +14,7 @@ model adapts the design instead of us cutting it afterwards:
   - a brick above layer 0 must rest on a brick below (no hanging brick: we build bottom-up, no subassembly)
     -> 'hanging'
   - GRIP=1 (OFF by default): proc_gen.fits, the gripper rule of our procedural structures (finger zones clear
-    both ways, not boxed, centre over its support) -> 'gripper'. Measured Nov 28: with it (and a 10x10 area) the
+    both ways, not boxed, centre over its support) -> 'gripper'. Measured: with it (and a 10x10 area) the
     designs pass every check but lose their shape (a "bench" and a "boat" became stacks of 1x2 towers, 545-1026
     resampled bricks); the model is trained on flush layers. Without it a bench keeps its shape (9 clashes, 6
     boxed). Our robot completed type2 tasks with clashes (9 of 32 tasks, up to 18) and boxed bricks (5), so the
@@ -42,7 +42,7 @@ MAX_LAYERS = int(os.environ.get("MAX_LAYERS", "10"))
 MAX_N = int(os.environ.get("MAX_N", "50"))          # bin: type2 tasks go to 39; ~44 of the largest, 55 mixed fit
 REACH_R = float(os.environ.get("REACH_R", "0"))      # >0: radius rule instead of the BOX square
 GRIP = os.environ.get("GRIP", "0") == "1"            # the per-brick gripper rule below (proc_gen.fits); off
-# SUPPORT_MIN (Nov 28; 0 = off): a brick above layer 0 must rest on at least this many studs of the layer below.
+# SUPPORT_MIN (0 = off): a brick above layer 0 must rest on at least this many studs of the layer below.
 # SUPPORT_MIN=3 also excludes every 1x2 above layer 0 (2 studs). Why: the first showcase builds stopped where the
 # press pushed a narrow support (1x2 stacks, bricks on 2 studs) down instead of snapping (support_risk.py).
 SUPPORT_MIN = int(os.environ.get("SUPPORT_MIN", "0"))
@@ -58,9 +58,9 @@ def rule(brick, bricks):
     if h == 1 and w == 1:
         return "not_in_library"
     if REACH_R > 0:
-        # REACH_R (Nov 28): every stud within REACH_R studs of the grid centre (our reach is a radius, 10.5
+        # REACH_R: every stud within REACH_R studs of the grid centre (our reach is a radius, 10.5
         # studs at layer 9); a long thin object (boat, bench, train) keeps its length. The square BOX made the
-        # model resample long objects into stacks of 1x2 towers (first pass, Nov 28).
+        # model resample long objects into stacks of 1x2 towers (first pass).
         far = max(((i + 0.5 - 10) ** 2 + (j + 0.5 - 10) ** 2) ** 0.5
                   for i in range(x, x + h) for j in range(y, y + w))
         if far > REACH_R or z >= MAX_LAYERS:
@@ -160,7 +160,7 @@ def main():
             try:
                 res = model(p)
             except ValueError as e:
-                # BrickGPT's own connectivity score can raise on a structure with colliding bricks (Nov 28: seed 7 of a
+                # BrickGPT's own connectivity score can raise on a structure with colliding bricks (seed 7 of a
                 # prompt stopped the whole run at 146 of 152). Record it as failed and go on.
                 with open(a.out, "a", encoding="utf-8") as f:
                     f.write(json.dumps({"prompt": p, "seed": seed, "secs": round(time.time() - t0, 1), "bricks": [],

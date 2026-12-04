@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Procedural 0-group training structures from our 7 brick sizes (Nov 26, 2026). OFFLINE, no simulator.
+"""Procedural 0-group training structures from our 7 brick sizes. OFFLINE, no simulator.
 
     python run/brickgpt/proc_gen.py [--n 80] [--seed 0] [--out datasets/procedural/proc_structures.jsonl]
 
 Why: StableText2Brick packs its layers flush, so only 44 of its structures pass our gripper rules and 35 of those
-are guitars. The plan (Nov 26): procedural structures for
+are guitars. The plan: procedural structures for
 training, the BrickGPT ones as an out-of-distribution test only.
 
 Archetypes (outline per layer, in studs): wall (1 or 2 studs thick, running bond), L-corner, U-shape, stepped

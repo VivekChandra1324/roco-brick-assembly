@@ -7,7 +7,7 @@
 folder where rec1_demos.tar was unpacked. One brick episode = one LeRobot
 episode. Frames are at 30 fps (the recorder keeps every 2nd sim step).
 
-Features (learning_plan.md section 2):
+Features:
   observation.images.workspace   fixed workspace camera, BrickCraft dimming:
                                  25 % outside the target + seat masks, 10 px edge
   observation.images.wrist_left  raw wrist cameras
@@ -19,22 +19,22 @@ Features (learning_plan.md section 2):
                                  pick pose in the active tip frame (same 5),
                                  arm (+1 right, -1 left)
   action                         23 commanded joints (absolute positions): the command sent
-                                 AFTER this frame's observation (--action-shift 1, Nov 14).
+                                 AFTER this frame's observation (--action-shift 1).
                                  The recorder stores, in row i, the command sent BEFORE
                                  observation i, so action[i] = q_cmd[i + 1] and the last
                                  row of an episode is dropped. --action-shift 0 gives the
                                  old labels (one row early; rec1 was converted like that).
                                  --image-delay N pairs observation i with image i + N
-                                 (the image shows the scene N rows late; measured 1, Nov 14).
+                                 (the image shows the scene N rows late; measured 1).
   phase, brick_pose, success     for evaluation only, never a policy input
-  task_success, method_index,    chain mode (--chain LABEL, Nov 17): the task's chain is
+  task_success, method_index,    chain mode (--chain LABEL): the task's chain is
   chain_index, chain_step        complete (1/0; -1 outside chain mode); the method that
                                  placed the brick (meta/roco_methods.json, 0 = recipe);
                                  the task (chain) and the brick's place in it. Not policy inputs.
 
 Frames: the robot frame (base), metres, radians. The tip frames are the URDF
 frames tip_l / tip_r (pinocchio FK agrees with the recorded tip_seat_T to
-0.7 mm / 0.05 deg at release, Nov 8). The pick pose is the tip pose that
+0.7 mm / 0.05 deg at release). The pick pose is the tip pose that
 grasps the brick at its start pose (the spawn pose, known to the sequencer)
 with the grasp the controller used (taken when the brick first rises 5 mm).
 The brick pose during the episode is simulator-only.
@@ -43,11 +43,11 @@ Only successful episodes by default (behaviour cloning); --include-failed keeps
 the others with success = 0. Successful = the controller's ok (snapped, and
 still joined after release) AND the seat check: in the last frame the brick is
 within --seat-tol-mm (2) and --seat-tol-deg (2, up to a 180 deg turn, 90 for a
-square brick) of its seat. rec1 (Nov 8): the 64 ok bricks end 0.0003 mm / 0.0005
+square brick) of its seat. rec1: the 64 ok bricks end 0.0003 mm / 0.0005
 deg from the seat; the failed ones 4-196 mm, or sunk 6+ mm. A list of source folders per episode is written to
 <out dir>/meta/roco_sources.jsonl.
 
-Chain mode (Nov 17): --chain rec6 builds one
+Chain mode: --chain rec6 builds one
 chain per task from the first pass and its retry runs (episode_chain.py) and
 converts only the episodes on the chain, in chain order: each brick once, in
 the scene it really had. Failed method runs and the bricks a first pass placed
@@ -76,7 +76,7 @@ sys.path.insert(0, HERE)
 CAMS = {"workspace": "Workspace_Camera", "wrist_left": "Wrist_Left_Camera",
         "wrist_right": "Wrist_Right_Camera", "head": "Head_Camera"}
 TASK_TEXT = "pick the target brick and press it onto its seat"
-# --target / --segment (Nov 26): set by main(); module level so every converter path uses them
+# --target / --segment: set by main(); module level so every converter path uses them
 TARGET = "seat"      # "seat": tip_seat_T (teacher's aim, measured brick in the hand); "cmd": tip_seat_T_cmd
 SEGMENT = "all"      # "all": the whole brick episode; "b": Segment B only (handover pose -> first contact)
 ENV_NAMES = ["seat_dx", "seat_dy", "seat_dz", "seat_sin_yaw", "seat_cos_yaw",
@@ -200,7 +200,7 @@ def episode_frames(ep_dir, size, head, kin, ok, action_shift=1, image_delay=1, t
             q_cmd[i] = q_cmd[i - 1] if i else q[i]
     ee = meta["arm"]
     T_seat, T_tip_seat = np.array(meta["seat_T"]), np.array(meta["tip_seat_T"])
-    # rows of the episode to write: all, or Segment B only (--segment b, Nov 26): from the handover pose
+    # rows of the episode to write: all, or Segment B only (--segment b): from the handover pose
     # to first contact (meta seg_b_rows, written when HANDOVER_NOISE_MM was on)
     i0, i1 = 0, n
     if SEGMENT == "b":
@@ -210,7 +210,7 @@ def episode_frames(ep_dir, size, head, kin, ok, action_shift=1, image_delay=1, t
         i0, i1 = int(sb_[0]), int(sb_[1])
     tips = [kin.tip(meta["joint_names"], q[i], ee) for i in range(n)]
     if TARGET == "cmd":
-        # --target cmd (Nov 26): the goal from the COMMANDED grasp (no teacher noise, no slip); the brick's
+        # --target cmd: the goal from the COMMANDED grasp (no teacher noise, no slip); the brick's
         # real place in the hand is left to the cameras
         if "tip_seat_T_cmd" not in meta or "grasp_off_cmd" not in meta:
             raise ValueError("no tip_seat_T_cmd / grasp_off_cmd in meta (recorded before Nov 26?)")
@@ -384,7 +384,7 @@ GEN_TASKS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "Multiple_Tasks
 
 def test_task(task_dir, gen_root=GEN_TASKS):
     """True for a generated test task (run folder type2_gen_<id> whose source.json "use" starts with "test":
-    the 10 held-out procedural structures and the BrickGPT OOD set). Nov 26: these must never reach
+    the 10 held-out procedural structures and the BrickGPT OOD set). These must never reach
     a training dataset."""
     if not task_dir.startswith("type2_gen_"):
         return False
@@ -449,7 +449,7 @@ def convert_chains(roots, out, label, retry_labels=None, meta_root=None, only_co
         if names:
             break
     # streaming_encoding: frames go straight into the encoder (no PNG per frame;
-    # Nov 17: the PNG path took about 3 min per episode on the PC)
+    # The PNG path took about 3 min per episode on the PC)
     ds = LeRobotDataset.create(repo_id=repo_id, fps=30, features=features(size, head, names), root=out,
                                robot_type="dexmate_vega_1u", use_videos=True, vcodec=vcodec,
                                streaming_encoding=streaming)

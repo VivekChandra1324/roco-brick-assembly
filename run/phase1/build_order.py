@@ -2,7 +2,7 @@
 
 The jaws close across a brick's short side, so each finger sits just outside
 one long side of the brick. A brick ALREADY on the plate in that zone is hit
-by the finger on the way down (Oct 1, type2/44: placing part 3 moved parts 1
+by the finger on the way down (type2/44: placing part 3 moved parts 1
 and 2 by ~2 mm during the descent, before any press). Bricks of one layer all
 rest on the layer below, so their order is free; assembly-sequence planners
 use that freedom for gripper access. Here: a greedy order that places a brick
@@ -48,7 +48,7 @@ def lower_zone(seat, size, placed, sizes):
 
     Their free studs stand 1.7 mm up into the zone the pads sweep: the pads
     reach ~1 mm above the brick's bottom, so a seated brick's finger overlaps
-    such a stud by ~0.7 mm (Oct 31, type2/17 part 12: the finger pushed part 1
+    such a stud by ~0.7 mm (type2/17 part 12: the finger pushed part 1
     with 3.5 N while part 12 itself pushed with 0.006 N)."""
     return [q["part"] for q in placed if q["layer"] == seat["layer"] - 1
             and in_finger_zone(seat, size, q, sizes[q["part"]])]
@@ -57,7 +57,7 @@ def lower_zone(seat, size, placed, sizes):
 def raise_pinch(size, lower, min_len):
     """Pinch higher (FINGER_LOWER_DZ) when a lower-layer stud is under a finger
     (`lower` from lower_zone) AND the brick is at least `min_len` studs long.
-    Nov 1: 2-stud bricks slid 6-8 mm in the jaws with the higher pinch
+    2-stud bricks slid 6-8 mm in the jaws with the higher pinch
     (type2/17 parts 12, 22); 4+ stud bricks need it (type2/18 part 3)."""
     return bool(lower) and max(size) >= min_len
 
@@ -68,7 +68,7 @@ def touching(seat, size, placed, sizes):
     Returns (ends, sides): sorted lists out of -1 / +1, along the brick's long
     axis (ends) and across it (sides). Bricks have no clearance: a held brick
     0.14 mm off along its length, tilted 0.6 deg, lands with one end ON the
-    end neighbour (Nov 14, type2/44 part 7: first contact 10.9 mm above its
+    end neighbour (type2/44 part 7: first contact 10.9 mm above its
     seat, then it turns 11 deg in the jaws)."""
     a = math.radians(seat["yaw"])
     ux, uy = math.cos(a), math.sin(a)
@@ -133,7 +133,7 @@ def boxed(order, seats, sizes):
 
 
 def _risk_order(seats, sizes):
-    """Layer by layer; within a layer the brick most at risk goes next (Nov 15).
+    """Layer by layer; within a layer the brick most at risk goes next.
 
     Risk of waiting, for a brick k not yet placed:
       * every remaining brick in a finger zone of k (as gripper_order): once it
@@ -167,7 +167,7 @@ def _risk_order(seats, sizes):
 def free_space_order(seats, sizes):
     """Per layer: the risk order (above) when it has FEWER finger clashes + boxed
     bricks than gripper_order, else gripper_order unchanged. Offline on the 40
-    type2 tasks (Nov 15) the risk order alone removed 9 of 23 boxed bricks but
+    type2 tasks the risk order alone removed 9 of 23 boxed bricks but
     added 3 finger clashes and reordered 10 tasks for no gain; chosen per layer
     it never makes a layer worse and leaves a layer alone when it cannot help."""
     def cost(order, ss):

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Plate X and torso lift, searched together (plate Y is locked at 0.000).
 
-Offline, pure Pinocchio (the IK the oracle runs), no Kit, no GPU.
+Offline, pure Pinocchio IK, no Kit, no GPU.
 
 WHAT IS HELD FIXED
   * plate centre robot y = 0.000 (the plate lock, `plate_lock.py`)
   * torso_flip at its home value (from the config); only the Lift is searched
   * the torso is held still for the whole task -- only the 7 arm joints move,
-    exactly as the oracle moves today
-  * no old run results are used anywhere (scope rule, Sep 21)
+    exactly as the controller moves
+  * no old run results are used anywhere (scope rule)
 
 WHAT IS SEARCHED
   plate centre x  and  torso Lift, on a grid.
@@ -129,7 +129,7 @@ def grid_offsets(half, n):
 def brick_rel(b, L, W, hint):
     """Brick seat relative to the PLATE CENTRE, plus its height and yaw.
 
-    Verified Sep 21 against real placements: seat = reference + grid centre,
+    Verified against real placements: seat = reference + grid centre,
     plate centre = reference + hint, so seat - plate centre = grid centre - hint.
     ori 0 -> the brick's long side along robot y, yaw 90; ori 1 -> along x, yaw 0.
     """
@@ -181,7 +181,7 @@ def load_bricks(tasks_glob="Multiple_Tasks/tasks/type*/*"):
     from bricksim.topology.legolization import legolization_json_to_topology_json
     out = []
     for tdir in sorted(glob.glob(tasks_glob)):
-        typ = "2" if ("/type2/" in tdir or "/type2_gen/" in tdir) else "1"   # Nov 27: generated tasks are type2
+        typ = "2" if ("/type2/" in tdir or "/type2_gen/" in tdir) else "1"   # Generated tasks are type2
         goal = json.load(open(os.path.join(
             tdir, "structure.json" if typ == "2" else "structure_goal.json")))
         topo = legolization_json_to_topology_json(goal, include_base_plate=True,
@@ -266,7 +266,7 @@ def _solve_all(ee, lift, T, seeds, key, warm=None, min_sep=0.2):
     warm seed, home and `seeds` random starts, in that order. _solve returns
     the first one only; a pose has several elbow branches, and the gate's
     straight-descent rules (cart_servo.run_line) pass on some and fail on
-    others (Nov 18, type2/12 part 14: "elbow" at every carry height)."""
+    others (type2/12 part 14: "elbow" at every carry height)."""
     r, m, names, idx, lo, hi = _prep(ee, lift)
     need = P["MARGIN_FRAC"] * (hi - lo)
     rng = np.random.default_rng(int(hashlib.sha256(key.encode()).hexdigest()[:8], 16))
@@ -392,13 +392,13 @@ def _csv(path, rows):
         w.writerows(rows)
 
 
-WORKER_GIB = 1.1        # measured Sep 22: each worker holds ~1.08 GiB (Pinocchio model)
+WORKER_GIB = 1.1        # measured: each worker holds ~1.08 GiB (Pinocchio model)
 
 
 def mem_capped_workers(want, avail_gib, per_worker=WORKER_GIB, keep=8.0):
     """Workers that fit in memory, leaving `keep` GiB free.
 
-    Sep 21: three runs of this tool at 46 workers each (138 processes, ~149 GiB)
+    Three runs of this tool at 46 workers each (138 processes, ~149 GiB)
     filled the 176 GiB machine and the kernel killed the whole session. Every
     pool now sizes itself from the memory that is actually free, so a second run
     started next to a first one shrinks instead of killing both."""
@@ -584,7 +584,7 @@ def run_a(out, say, xs, lifts, cells, t0):
             by_task.setdefault(r["task"], []).append(r["ok"])
         c["A_bricks_ok"] = sum(r["ok"] for r in rr)
         # bricks feasible only after the many-restart re-check: reachable, but
-        # hard for a solver that tries few starts (like the oracle at run time)
+        # hard for a solver that tries few starts at run time
         c["A_hard"] = sum((r["task"], r["part"], x, L) in fixed for r in rr)
         c["A_bricks"] = len(rr)
         c["A_tasks_ok"] = sum(all(v) for v in by_task.values())

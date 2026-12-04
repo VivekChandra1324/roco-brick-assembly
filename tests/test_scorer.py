@@ -1,6 +1,6 @@
 """Unit tests for eval/scorer.py — pure logic, no simulator.
 
-The gate for this module (Iros_plan.md Phase 1 exit criteria) is that it
+The bar for this module is that it
 reproduces the two worked examples in tasks/README.md exactly: 5 and 1.
 
 Run:  uv run pytest tests/test_scorer.py -q

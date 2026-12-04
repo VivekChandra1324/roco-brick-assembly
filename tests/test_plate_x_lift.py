@@ -24,7 +24,7 @@ def test_layer_heights_and_tip_heights():
     assert xl.layer_z(0) == pytest.approx(0.5532)
     assert xl.layer_z(19) == pytest.approx(0.5532 + 19 * 0.0096)
     hover, seat, press = xl.tip_heights(0.5532)
-    # tip 4.8 mm over the brick origin; hover +38.4; press -6 (the oracle's values)
+    # tip 4.8 mm over the brick origin; hover +38.4; press -6 (the controller's values)
     assert (hover, seat, press) == pytest.approx((0.5964, 0.558, 0.552))
 
 
@@ -93,7 +93,7 @@ def test_recheck_plan_all_when_few_sample_when_many():
 
 
 def test_no_local_name_shadows_a_module_function():
-    # Sep 21 bug: run_grid bound a local set called `served`, so its later call
+    # Regression test: run_grid bound a local set called `served`, so its later call
     # to the module function served(...) raised "'set' object is not callable"
     # after a 2-hour scan. No driver may rebind a module-level function name.
     funcs = {n for n, v in vars(xl).items() if callable(v) and not n.startswith("__")}
@@ -147,7 +147,7 @@ def test_reuse_b_refuses_a_different_grid(tmp_path, monkeypatch):
 
 
 def test_workers_are_capped_by_free_memory():
-    # Sep 21: three runs x 46 workers (~149 GiB) filled the machine and the
+    # Three runs x 46 workers (~149 GiB) filled the machine and the
     # kernel killed the session. A pool must shrink to what is free.
     assert xl.mem_capped_workers(46, 176.0) == 46          # empty machine: all
     assert xl.mem_capped_workers(46, 60.0) == 46           # 60 GiB free: still fits
