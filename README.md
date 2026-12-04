@@ -92,7 +92,7 @@ Everything is on Hugging Face:
 | videos of the best run per evaluation structure | [`VivekChandra/roco-brick-assembly-eval-videos`](https://huggingface.co/datasets/VivekChandra/roco-brick-assembly-eval-videos) |
 
 ```bash
-uv run hf download VivekChandra/roco-brick-assembly-act --local-dir models/act                          # 2 checkpoints, ~200 MB each
+uv run hf download VivekChandra/roco-brick-assembly-act --local-dir models/act                          # ~200 MB
 uv run hf download VivekChandra/roco-brick-assembly-dataset --repo-type dataset --local-dir data/lerobot  # the dataset
 uv run hf download VivekChandra/roco-brick-assembly-eval-videos --repo-type dataset --local-dir data/eval_videos
 ```
