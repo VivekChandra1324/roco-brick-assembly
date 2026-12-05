@@ -233,7 +233,8 @@ cluster with H100 GPUs for training.
 
 ## License
 
-MIT (see `LICENSE`). What this repository contains, and under which license:
+This repository uses the MIT license (see `LICENSE`). Some parts come from other
+projects. The table shows where each part comes from; all of them are MIT too.
 
 | part | origin | license |
 |---|---|---|
