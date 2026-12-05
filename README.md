@@ -1,8 +1,9 @@
 # RoCo Brick Assembly: a learned policy that builds LEGO structures
 
 <p align="center">
-  <img src="docs/media/build.gif" alt="The dual-arm robot builds an 18-brick pyramid in Isaac Sim, brick by brick (14x speed)" width="560">
+  <img src="docs/media/build.gif" alt="The dual-arm robot builds a 14-brick robot figure in Isaac Sim, brick by brick; the learned policy places every brick. 5x speed, then a close-up of the finished figure" width="560">
 </p>
+<p align="center"><sub>The learned policy builds a 14-brick robot figure it never saw in training: 14 of 14 bricks placed (5x speed, then a close-up of the result).</sub></p>
 
 A DexMate Vega dual-arm robot in NVIDIA Isaac Sim picks LEGO bricks from a bin
 and presses them onto a baseplate, one by one, until the whole structure stands.
@@ -37,10 +38,7 @@ Built on the starter kit of the RoCo Challenge @ IROS 2026, Brick Assembly track
 * **An honest evaluation**: whole structures held out from training; the
   competition's scorer reimplemented by fitting the grid from brick poses and
   cross-checked against the simulator's own export.
-* **Engineering around it**: 1,000+ simulator runs on preemptible GCP Spot GPUs with
-  automatic restore, bucket sync and resumable batches; for this release the
-  controller was cut from 5,711 to 2,115 lines and proven **bit-identical** to the
-  research version (the controller is deterministic).
+* **Evaluated at scale**: 1,000+ simulator runs on Google Cloud GPU VMs.
 
 ## Results
 
@@ -107,11 +105,6 @@ uv run hf download VivekChandra/roco-brick-assembly-eval-videos --repo-type data
 </p>
 
 Details: [docs/how_it_works.md](docs/how_it_works.md).
-
-This repository is the cleaned version of the research code: everything the final pipeline does not use was
-removed, and the cleaned controller was checked to give **bit-identical** per-brick results to the original on the
-5 evaluation structures (72 bricks) and on a 13-run teacher chain with retries (the controller is deterministic;
-the learned policy is not, so policy runs vary slightly from run to run).
 
 ## Getting started
 
@@ -235,10 +228,18 @@ This project is built on the work of others:
 * **robomimic** (Mandlekar et al., CoRL 2021): its finding that validation loss
   does not pick the best imitation-learning checkpoint shaped our evaluation.
 
-Compute: Google Cloud (preemptible G4 GPU VMs) for the simulator, and a
-university Slurm cluster with H100 GPUs for training.
+Compute: Google Cloud GPU VMs for the simulator, and a university Slurm
+cluster with H100 GPUs for training.
 
 ## License
 
-MIT (see `LICENSE`). The starter kit, BrickSim and the robot assets are by the
-RoCo Challenge organizers (Intelligent Control Lab, CMU) under their licenses.
+MIT (see `LICENSE`). What this repository contains, and under which license:
+
+| part | origin | license |
+|---|---|---|
+| the controller, teacher, data, training and evaluation code, docs and figures | this project | MIT |
+| the starter kit: `src/rocobrick/`, `run/main.py`, `run/demo.py`, `config/`, `tasks/`, the robot model in `robot_assets/` | the organizers' repository [rocochallenge/RoCo_BrickAssembly](https://github.com/rocochallenge/RoCo_BrickAssembly) (Intelligent Control Lab, CMU) | MIT |
+| task designs taken from StableText2Brick or generated with BrickGPT (in `Multiple_Tasks/tasks/type2_gen/ood_*` and `show_*`) | [StableText2Brick](https://huggingface.co/datasets/AvaLovelace/StableText2Brick), [BrickGPT](https://github.com/AvaLovelace1/BrickGPT) | MIT |
+
+Installed separately, not included here: BrickSim, Isaac Sim and Isaac Lab
+(NVIDIA's license terms), cuRobo (Apache-2.0), LeRobot (Apache-2.0).

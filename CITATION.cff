@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this code, the dataset or the model, please cite it as below."
+title: "RoCo Brick Assembly: a learned policy that builds LEGO structures"
+type: software
+authors:
+  - family-names: Chandra
+    given-names: Vivek
+repository-code: "https://github.com/VivekChandra1324/roco-brick-assembly"
+license: MIT
+date-released: "2026-12-05"
+keywords:
+  - robotics
+  - imitation learning
+  - ACT
+  - Isaac Sim
+  - LEGO assembly

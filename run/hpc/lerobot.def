@@ -32,7 +32,9 @@ From: nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
     uv pip install --python $PY --index-url https://download.pytorch.org/whl/cu128 \
         torch==2.7.0 torchvision==0.22.0 torchaudio==2.7.0
     # [smolvla] adds transformers (<5) so SmolVLA can be tried in the same image; ACT and Diffusion need no extra
-    uv pip install --python $PY "lerobot[smolvla]==0.4.4" "torch==2.7.0" "torchvision==0.22.0" wandb
+    # wandb pinned to the version in the image used for the results; every package version of that image is
+    # listed in run/hpc/lerobot.requirements.lock (written by the pip freeze at the end of this file)
+    uv pip install --python $PY "lerobot[smolvla]==0.4.4" "torch==2.7.0" "torchvision==0.22.0" "wandb==0.24.2"
     # Our datasets are decoded with PyAV (video_backend="pyav"): TorchCodec 0.10 does not work with torch 2.7,
     # so it is removed here too and LeRobot falls back to PyAV.
     uv pip uninstall --python $PY torchcodec || true

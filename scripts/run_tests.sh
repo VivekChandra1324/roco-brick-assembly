@@ -16,7 +16,8 @@ if [ -z "$PY" ]; then
   else
     uv venv -q -p 3.11 .venv-test
     if [ -x .venv-test/bin/python ]; then PY=.venv-test/bin/python; else PY=.venv-test/Scripts/python.exe; fi
-    uv pip install -q --python "$PY" -r requirements-test.txt
+    # --no-config: ignore the simulator package indexes in pyproject.toml; the test packages come from PyPI
+    uv pip install -q --no-config --python "$PY" -r requirements-test.txt
   fi
 fi
 exec "$PY" -m pytest -q -p no:cacheprovider "$@" tests
